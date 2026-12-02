@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '1.5.0';
+const VERSION = '1.5.1';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -33,7 +33,7 @@ const EN = {
   'No se pudo abrir la cámara. Revisa el permiso en Ajustes > Safari > Cámara.': "Couldn't open the camera. Check Settings > Safari > Camera.",
   'No encontré un código de ubicación en:': "I didn't find a location code in:", 'Mapa de la yarda': 'Yard map',
   'Toca una fila para ver su nombre.': 'Tap a row to see its name.', 'Abre o cierra dos dedos para acercar o alejar.': 'Pinch with two fingers to zoom in or out.', 'Entrada': 'Entrance', 'Oficina': 'Office',
-  'Áreas': 'Areas', 'Mi ubicación': 'My location', 'Calibrar GPS': 'Calibrate GPS', '¿CÓMO LLEGO?': 'HOW DO I GET THERE?', 'Dejar de seguir': 'Stop following', 'Buscando tu ubicación…': 'Finding your location…', 'Activa la ubicación para Safari en Ajustes > Privacidad > Localización.': 'Turn on location for Safari in Settings > Privacy > Location Services.', 'Primero hay que calibrar el GPS con 2 esquinas de la yarda.': 'First the GPS must be calibrated with 2 corners of the yard.', 'Estás a': 'You are', 'del carro': 'from the car', 'Sigue la línea azul hasta el punto amarillo.': 'Follow the blue line to the yellow dot.', 'Tú (punto azul)': 'You (blue dot)', 'Parece que no estás en la yarda.': 'It looks like you are not in the yard.', 'precisión': 'accuracy', 'CALIBRAR': 'CALIBRATE', 'Párate en una esquina que reconozcas y toca ese mismo lugar en el mapa.': 'Stand at a corner you recognise and tap that same spot on the map.', 'Leyendo el GPS… quédate quieto.': 'Reading GPS… stay still.', 'Punto guardado': 'Point saved', 'Ve a otra esquina lejos de aquí y repite. Con 2 ya funciona; 3 es mejor.': 'Go to another corner far from here and repeat. 2 is enough; 3 is better.', 'No se pudo leer el GPS. Sal a un lugar abierto e inténtalo otra vez.': 'Could not read the GPS. Go to an open spot and try again.', 'Terminar': 'Done', 'Borrar calibración': 'Clear calibration', 'Copiar calibración': 'Copy calibration', 'Calibración copiada. Mándamela para dejarla fija en la app.': 'Calibration copied. Send it to me to make it permanent in the app.', 'puntos': 'points', 'GPS listo': 'GPS ready', 'GPS sin calibrar': 'GPS not calibrated', '¿Borrar la calibración de este celular?': 'Clear the calibration on this phone?', 'GPS débil': 'Weak GPS', 'Calle (carros y personas)': 'Street (cars and people)', 'Separación (no se pasa)': "Divider (can't cross)", 'Ver la fila': 'See the row', 'Editar mapa': 'Edit map', 'Toca una fila o una calle para moverla.': 'Tap a row or a street to move it.', 'Paso': 'Step', 'calle': 'street', 'Calle': 'Street', 'Posición 1': 'Position 1', 'izquierda': 'left', 'derecha': 'right', 'arriba': 'top', 'abajo': 'bottom', 'Es fila': 'Make it a row', 'Es calle': 'Make it a street', 'Los cambios se guardan solo en este celular.': 'Changes are saved on this phone only.', 'Mapa copiado. Pégamelo en el chat para dejarlo fijo para todos.': 'Map copied. Paste it to me in the chat to make it permanent for everyone.', 'Copiar mapa': 'Copy map', '¿Volver al mapa original? Se borran tus cambios en este celular.': 'Go back to the original map? Your changes on this phone will be deleted.', 'EDITAR MAPA': 'EDIT MAP', 'Ancho': 'Width', 'Alto': 'Height', 'Girar': 'Rotate', 'Pos. 1 al otro lado': 'Pos. 1 to other end', 'Borrar calle': 'Delete street', 'Nueva calle': 'New street', 'Deshacer': 'Undo', 'Volver al original': 'Back to original', 'Mover': 'Move', 'Pon el dedo donde empieza la calle y arrástralo hasta donde termina.': 'Put your finger where the street starts and drag to where it ends.', 'Toca el mapa donde lo quieres poner.': 'Tap the map where you want it.', 'Toca algo para moverlo. Toca + para agregar.': 'Tap something to move it. Tap + to add.', 'Fila': 'Row', 'Nombre del edificio u oficina (ej. Oficina 2)': 'Name of the building or office (e.g. Office 2)', 'Nombre de la zona (puede quedar vacío)': 'Zone name (can be empty)', 'Imán': 'Magnet', 'sí': 'on', 'no': 'off', 'Ajuste fino': 'Fine adjust', 'Agregar': 'Add', 'Oficina o edificio': 'Office or building', 'Zona': 'Zone', 'Cancelar': 'Cancel', 'Listo': 'Done', 'Más': 'More', 'Girar': 'Rotate', 'Pos. 1': 'Pos. 1', 'Nombre': 'Name', 'Color': 'Colour', 'Borrar': 'Delete', 'Nuevo edificio': 'New building', 'Nombre del edificio o zona (ej. Oficina 2)': 'Name of the building or zone (e.g. Office 2)', 'Zona sin nombre': 'Unnamed zone', '¿Borrar esto del mapa?': 'Delete this from the map?', 'Toca una fila, calle o edificio para moverlo.': 'Tap a row, street or building to move it.',
+  'Áreas': 'Areas', 'Mi ubicación': 'My location', 'Calibrar GPS': 'Calibrate GPS', '¿CÓMO LLEGO?': 'HOW DO I GET THERE?', 'Dejar de seguir': 'Stop following', 'Buscando tu ubicación…': 'Finding your location…', 'Activa la ubicación para Safari en Ajustes > Privacidad > Localización.': 'Turn on location for Safari in Settings > Privacy > Location Services.', 'Primero hay que calibrar el GPS con 2 esquinas de la yarda.': 'First the GPS must be calibrated with 2 corners of the yard.', 'Estás a': 'You are', 'del carro': 'from the car', 'Sigue la línea azul hasta el punto amarillo.': 'Follow the blue line to the yellow dot.', 'Tú (punto azul)': 'You (blue dot)', 'Parece que no estás en la yarda.': 'It looks like you are not in the yard.', 'precisión': 'accuracy', 'CALIBRAR': 'CALIBRATE', 'Párate en una esquina que reconozcas y toca ese mismo lugar en el mapa.': 'Stand at a corner you recognise and tap that same spot on the map.', 'Leyendo el GPS… quédate quieto.': 'Reading GPS… stay still.', 'Punto guardado': 'Point saved', 'Ve a otra esquina lejos de aquí y repite. Con 2 ya funciona; 3 es mejor.': 'Go to another corner far from here and repeat. 2 is enough; 3 is better.', 'No se pudo leer el GPS. Sal a un lugar abierto e inténtalo otra vez.': 'Could not read the GPS. Go to an open spot and try again.', 'Terminar': 'Done', 'Borrar calibración': 'Clear calibration', 'Copiar calibración': 'Copy calibration', 'Calibración copiada. Mándamela para dejarla fija en la app.': 'Calibration copied. Send it to me to make it permanent in the app.', 'puntos': 'points', 'GPS listo': 'GPS ready', 'GPS sin calibrar': 'GPS not calibrated', '¿Borrar la calibración de este celular?': 'Clear the calibration on this phone?', 'GPS débil': 'Weak GPS', 'Calle (carros y personas)': 'Street (cars and people)', 'Separación (no se pasa)': "Divider (can't cross)", 'Ver la fila': 'See the row', 'Editar mapa': 'Edit map', 'Toca una fila o una calle para moverla.': 'Tap a row or a street to move it.', 'Paso': 'Step', 'calle': 'street', 'Calle': 'Street', 'Posición 1': 'Position 1', 'izquierda': 'left', 'derecha': 'right', 'arriba': 'top', 'abajo': 'bottom', 'Es fila': 'Make it a row', 'Es calle': 'Make it a street', 'Los cambios se guardan solo en este celular.': 'Changes are saved on this phone only.', 'Mapa copiado. Pégamelo en el chat para dejarlo fijo para todos.': 'Map copied. Paste it to me in the chat to make it permanent for everyone.', 'Copiar mapa': 'Copy map', '¿Volver al mapa original? Se borran tus cambios en este celular.': 'Go back to the original map? Your changes on this phone will be deleted.', 'EDITAR MAPA': 'EDIT MAP', 'Ancho': 'Width', 'Alto': 'Height', 'Girar': 'Rotate', 'Pos. 1 al otro lado': 'Pos. 1 to other end', 'Borrar calle': 'Delete street', 'Nueva calle': 'New street', 'Deshacer': 'Undo', 'Volver al original': 'Back to original', 'Mover': 'Move', '¿Quitar la fila': 'Remove row', 'del mapa? Si alguien busca ese código, le saldrá que ya no está en el mapa.': 'from the map? Anyone who searches that code will be told it is no longer on the map.', 'No hay filas borradas.': 'There are no removed rows.', '¿Volver a poner estas filas en el mapa?': 'Put these rows back on the map?', 'Esta fila ya no está en el mapa.': 'This row is no longer on the map.', 'Recuperar filas borradas': 'Restore removed rows', 'Pon el dedo donde empieza la calle y arrástralo hasta donde termina.': 'Put your finger where the street starts and drag to where it ends.', 'Toca el mapa donde lo quieres poner.': 'Tap the map where you want it.', 'Toca algo para moverlo. Toca + para agregar.': 'Tap something to move it. Tap + to add.', 'Fila': 'Row', 'Nombre del edificio u oficina (ej. Oficina 2)': 'Name of the building or office (e.g. Office 2)', 'Nombre de la zona (puede quedar vacío)': 'Zone name (can be empty)', 'Imán': 'Magnet', 'sí': 'on', 'no': 'off', 'Ajuste fino': 'Fine adjust', 'Agregar': 'Add', 'Oficina o edificio': 'Office or building', 'Zona': 'Zone', 'Cancelar': 'Cancel', 'Listo': 'Done', 'Más': 'More', 'Girar': 'Rotate', 'Pos. 1': 'Pos. 1', 'Nombre': 'Name', 'Color': 'Colour', 'Borrar': 'Delete', 'Nuevo edificio': 'New building', 'Nombre del edificio o zona (ej. Oficina 2)': 'Name of the building or zone (e.g. Office 2)', 'Zona sin nombre': 'Unnamed zone', '¿Borrar esto del mapa?': 'Delete this from the map?', 'Toca una fila, calle o edificio para moverlo.': 'Tap a row, street or building to move it.',
   'y': 'and', 'Ubicación en la Yarda': 'Yard Locator', 'No encontrado': 'Not found', 'carros de fondo': 'cars deep', 'carro de fondo': 'car deep'
 };
 let lang = 'es';
@@ -94,7 +94,8 @@ const G = Y.geo, LD = Y.land;
 /* Calles: rectángulos donde pasan carros y personas. Sabik puede corregir el mapa con "Editar mapa" (se guarda en este celular). */
 const SW = 18;
 let SR = new Set(LD.sr || []); // filas Over Flow que en la realidad son calle
-try { const e = JSON.parse(localStorage.getItem('ymapEd') || 'null'); if (e && e.geo && e.st) { for (const k in e.geo) if (G[k]) G[k] = e.geo[k]; LD.st = e.st; SR = new Set(e.sr || []); if (e.bx) LD.bx = e.bx; } } catch (e) {}
+let HR = new Set(LD.hr || []); // filas que Sabik quitó del mapa
+try { const e = JSON.parse(localStorage.getItem('ymapEd') || 'null'); if (e && e.geo && e.st) { for (const k in e.geo) if (G[k]) G[k] = e.geo[k]; LD.st = e.st; SR = new Set(e.sr || []); HR = new Set(e.hr || []); if (e.bx) LD.bx = e.bx; } } catch (e) {}
 /* Edificios y zonas (oficina, washing, dispatch, entrada, cargadores...). Se pueden mover, renombrar, borrar y crear. */
 if (!LD.bx) LD.bx = [['priv', 'p', ''], ['ac', 'd', ''], ['dc', 'd', ''], ['wash', 'b', 'Washing'], ['dispatch', 'n', 'Dispatch'], ['common', 'w', 'Oficina'], ['entry', 'y', 'Entrada']].filter(a => LD[a[0]]).map(a => ({ b: LD[a[0]].slice(), s: a[1], t: a[2] }));
 const STY = ['w', 'n', 'y', 'b', 'g', 'o', 'd', 'p'];
@@ -131,6 +132,7 @@ function svgMap(o) {
   LD.bx.forEach((x, i) => { if (x.s === 'p') s += bxSvg(x, i, o.edit); });
   LD.st.forEach((b, i) => { s += stRect(b, o.edit ? i : null); });
   for (const r in G) {
+    if (HR.has(r)) continue;
     const [x, y, w, h] = G[r], a = areaOf(r), of = ROWS[r] && ROWS[r].t === 'O', on = hlSet.has(r), dim = hl && !on;
     if (SR.has(r)) { const hor = w >= h, b = hor ? [x, y + h / 2 - SW / 2, w, SW] : [x + w / 2 - SW / 2, y, SW, h];
       s += '<g data-row="' + r + '"' + (dim ? ' opacity="0.45"' : '') + '>' + stRect(b) + (o.edit ? '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="3 3"/>' : '') + '</g>'; continue; }
@@ -219,6 +221,7 @@ function result(q) {
   } else { $('vD').textContent = '—'; $('sD').textContent = tr('Falta el fondo'); }
   $('rWarn').innerHTML = notes(r, p);
   const pt = dotXY(r, p), vb = cropFor(r, pt);
+  if (HR.has(r)) { $('mini').innerHTML = '<p style="padding:16px;font-size:19px;font-weight:700">' + esc(tr('Esta fila ya no está en el mapa.')) + '</p>'; $('miniCap').textContent = ''; $('bigMap').onclick = () => go('#/map'); return; }
   $('mini').innerHTML = svgMap({ hl: r, dot: pt, vb, fs: 16, dotR: 11, aria: tr('El punto amarillo es el carro') + ': ' + codeOf(r, p, f) });
   $('miniCap').textContent = tr('El punto amarillo es el carro');
   $('bigMap').onclick = () => go('#/map/' + codeOf(r, p, f));
@@ -243,6 +246,7 @@ function mapScreen(arg) {
   show('map', title);
   mapTarget = { r, pt: pt || (r ? dotXY(r, 0) : null), dot: !!pt };
   $('mapHead').textContent = r ? (tr('Fila') + ' ' + r + ' · ' + nPos(r) + ' ' + tr('posiciones') + ' · ' + fondoMax(r) + ' ' + tr(fondoMax(r) === 1 ? 'carro de fondo' : 'carros de fondo')) : tr('Toca una fila para ver su nombre.');
+  if (r && HR.has(r)) { $('mapHead').textContent = r + ': ' + tr('Esta fila ya no está en el mapa.'); mapTarget = { r: '', pt: null, dot: false }; r = ''; }
   zoom = r ? 2.2 : 1; drawFull(true); gpsUI();
   try { if (sessionStorage.getItem('yGo')) { sessionStorage.removeItem('yGo'); startTrack(true); } } catch (e) {}
   $('legend').innerHTML = ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map(a => '<span><i style="background:' + AC[a] + '"></i>' + a + '</span>').join('') + '<span><i style="background:' + AC.Privado + '"></i>G09</span><span><i style="background:#56616D;height:10px"></i>' + esc(tr('Calle (carros y personas)')) + '</span>';
@@ -468,8 +472,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { sto
 
 /* ---------- Editar mapa: tocar, arrastrar y estirar con los dedos ---------- */
 const ED = { on: false, sel: null, undo: [], drag: null, place: null, mag: true, fine: false, tapBlock: 0 };
-const edSnap = () => JSON.stringify({ geo: G, st: LD.st, sr: [...SR], bx: LD.bx.map(x => ({ b: x.b, s: x.s, t: x.t })) });
-function edLoad(t) { const e = JSON.parse(t); for (const k in e.geo) G[k] = e.geo[k]; LD.st = e.st; SR = new Set(e.sr); if (e.bx) LD.bx = e.bx; }
+const edSnap = () => JSON.stringify({ geo: G, st: LD.st, sr: [...SR], hr: [...HR], bx: LD.bx.map(x => ({ b: x.b, s: x.s, t: x.t })) });
+function edLoad(t) { const e = JSON.parse(t); for (const k in e.geo) G[k] = e.geo[k]; LD.st = e.st; SR = new Set(e.sr); HR = new Set(e.hr || []); if (e.bx) LD.bx = e.bx; }
 function edSave() { try { localStorage.setItem('ymapEd', edSnap()); } catch (e) {} }
 function edBox() { const s = ED.sel; if (!s) return null; return s.k === 'r' ? G[s.id] : s.k === 'b' ? (LD.bx[s.i] || {}).b : LD.st[s.i]; }
 function selEl() { const s = ED.sel; if (!s) return null; const f = $('full');
@@ -491,7 +495,7 @@ function edUI() {
   const bar = $('edBar'); bar.hidden = !(ED.on && s && !ED.drag);
   if (bar.hidden) return;
   const isR = s.k === 'r', isB = s.k === 'b', d = isR ? G[s.id][4] : '';
-  $('tDel').hidden = isR; $('tName').hidden = $('tCol').hidden = !isB;
+  $('tDel').hidden = false; $('tName').hidden = $('tCol').hidden = !isB;
   $('tFlip').hidden = !isR || !DIRS[d]; $('tSR').hidden = !isR || !(ROWS[s.id] && ROWS[s.id].t === 'O');
   $('tSR').querySelector('b').textContent = isR && SR.has(s.id) ? tr('Fila') : tr('Calle');
   edBarPos();
@@ -574,7 +578,11 @@ fullEl.addEventListener('touchstart', e => { // iPhone: que el dedo no mueva el 
 fullEl.addEventListener('pointerup', edUp); fullEl.addEventListener('pointercancel', e => { if (ED.drag && e.pointerId === ED.drag.id) { ED.drag = null; drawFull(false); edUI(); } });
 fullEl.addEventListener('scroll', () => { if (ED.on) edBarPos(); });
 /* barra flotante */
-$('tDel').onclick = () => { const s = ED.sel; if (!s || s.k === 'r') return; if (!confirm(tr('¿Borrar esto del mapa?'))) return; edDo(() => { (s.k === 'b' ? LD.bx : LD.st).splice(s.i, 1); ED.sel = null; }); };
+$('tDel').onclick = () => { const s = ED.sel; if (!s) return;
+  if (s.k === 'r') { if (!confirm(tr('¿Quitar la fila') + ' ' + s.id + ' ' + tr('del mapa? Si alguien busca ese código, le saldrá que ya no está en el mapa.'))) return; edDo(() => { HR.add(s.id); ED.sel = null; }); return; }
+  if (!confirm(tr('¿Borrar esto del mapa?'))) return; edDo(() => { (s.k === 'b' ? LD.bx : LD.st).splice(s.i, 1); ED.sel = null; }); };
+$('eRest').onclick = () => { $('edMoreM').hidden = true; if (!HR.size) { toast(tr('No hay filas borradas.')); return; }
+  if (!confirm(tr('¿Volver a poner estas filas en el mapa?') + ' ' + [...HR].join(', '))) return; edDo(() => { HR.clear(); }); };
 $('tRot').onclick = () => { if (ED.sel) edDo(() => { const b = edBox(), cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2; [b[2], b[3]] = [b[3], b[2]]; b[0] = Math.round(cx - b[2] / 2); b[1] = Math.round(cy - b[3] / 2);
   if (ED.sel.k === 'r') b[4] = { 'x+': 'y+', 'x-': 'y-', 'y+': 'x+', 'y-': 'x-' }[b[4]] || b[4]; }); };
 $('tName').onclick = () => { const s = ED.sel; if (!s || s.k !== 'b') return; const n = prompt(tr('Nombre'), tr(LD.bx[s.i].t || '')); if (n == null) return; edDo(() => { LD.bx[s.i].t = n.trim().slice(0, 30); }); };
