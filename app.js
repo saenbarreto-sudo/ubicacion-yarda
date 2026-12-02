@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '1.5.1';
+const VERSION = '1.6.0';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -33,7 +33,7 @@ const EN = {
   'No se pudo abrir la cámara. Revisa el permiso en Ajustes > Safari > Cámara.': "Couldn't open the camera. Check Settings > Safari > Camera.",
   'No encontré un código de ubicación en:': "I didn't find a location code in:", 'Mapa de la yarda': 'Yard map',
   'Toca una fila para ver su nombre.': 'Tap a row to see its name.', 'Abre o cierra dos dedos para acercar o alejar.': 'Pinch with two fingers to zoom in or out.', 'Entrada': 'Entrance', 'Oficina': 'Office',
-  'Áreas': 'Areas', 'Mi ubicación': 'My location', 'Calibrar GPS': 'Calibrate GPS', '¿CÓMO LLEGO?': 'HOW DO I GET THERE?', 'Dejar de seguir': 'Stop following', 'Buscando tu ubicación…': 'Finding your location…', 'Activa la ubicación para Safari en Ajustes > Privacidad > Localización.': 'Turn on location for Safari in Settings > Privacy > Location Services.', 'Primero hay que calibrar el GPS con 2 esquinas de la yarda.': 'First the GPS must be calibrated with 2 corners of the yard.', 'Estás a': 'You are', 'del carro': 'from the car', 'Sigue la línea azul hasta el punto amarillo.': 'Follow the blue line to the yellow dot.', 'Tú (punto azul)': 'You (blue dot)', 'Parece que no estás en la yarda.': 'It looks like you are not in the yard.', 'precisión': 'accuracy', 'CALIBRAR': 'CALIBRATE', 'Párate en una esquina que reconozcas y toca ese mismo lugar en el mapa.': 'Stand at a corner you recognise and tap that same spot on the map.', 'Leyendo el GPS… quédate quieto.': 'Reading GPS… stay still.', 'Punto guardado': 'Point saved', 'Ve a otra esquina lejos de aquí y repite. Con 2 ya funciona; 3 es mejor.': 'Go to another corner far from here and repeat. 2 is enough; 3 is better.', 'No se pudo leer el GPS. Sal a un lugar abierto e inténtalo otra vez.': 'Could not read the GPS. Go to an open spot and try again.', 'Terminar': 'Done', 'Borrar calibración': 'Clear calibration', 'Copiar calibración': 'Copy calibration', 'Calibración copiada. Mándamela para dejarla fija en la app.': 'Calibration copied. Send it to me to make it permanent in the app.', 'puntos': 'points', 'GPS listo': 'GPS ready', 'GPS sin calibrar': 'GPS not calibrated', '¿Borrar la calibración de este celular?': 'Clear the calibration on this phone?', 'GPS débil': 'Weak GPS', 'Calle (carros y personas)': 'Street (cars and people)', 'Separación (no se pasa)': "Divider (can't cross)", 'Ver la fila': 'See the row', 'Editar mapa': 'Edit map', 'Toca una fila o una calle para moverla.': 'Tap a row or a street to move it.', 'Paso': 'Step', 'calle': 'street', 'Calle': 'Street', 'Posición 1': 'Position 1', 'izquierda': 'left', 'derecha': 'right', 'arriba': 'top', 'abajo': 'bottom', 'Es fila': 'Make it a row', 'Es calle': 'Make it a street', 'Los cambios se guardan solo en este celular.': 'Changes are saved on this phone only.', 'Mapa copiado. Pégamelo en el chat para dejarlo fijo para todos.': 'Map copied. Paste it to me in the chat to make it permanent for everyone.', 'Copiar mapa': 'Copy map', '¿Volver al mapa original? Se borran tus cambios en este celular.': 'Go back to the original map? Your changes on this phone will be deleted.', 'EDITAR MAPA': 'EDIT MAP', 'Ancho': 'Width', 'Alto': 'Height', 'Girar': 'Rotate', 'Pos. 1 al otro lado': 'Pos. 1 to other end', 'Borrar calle': 'Delete street', 'Nueva calle': 'New street', 'Deshacer': 'Undo', 'Volver al original': 'Back to original', 'Mover': 'Move', '¿Quitar la fila': 'Remove row', 'del mapa? Si alguien busca ese código, le saldrá que ya no está en el mapa.': 'from the map? Anyone who searches that code will be told it is no longer on the map.', 'No hay filas borradas.': 'There are no removed rows.', '¿Volver a poner estas filas en el mapa?': 'Put these rows back on the map?', 'Esta fila ya no está en el mapa.': 'This row is no longer on the map.', 'Recuperar filas borradas': 'Restore removed rows', 'Pon el dedo donde empieza la calle y arrástralo hasta donde termina.': 'Put your finger where the street starts and drag to where it ends.', 'Toca el mapa donde lo quieres poner.': 'Tap the map where you want it.', 'Toca algo para moverlo. Toca + para agregar.': 'Tap something to move it. Tap + to add.', 'Fila': 'Row', 'Nombre del edificio u oficina (ej. Oficina 2)': 'Name of the building or office (e.g. Office 2)', 'Nombre de la zona (puede quedar vacío)': 'Zone name (can be empty)', 'Imán': 'Magnet', 'sí': 'on', 'no': 'off', 'Ajuste fino': 'Fine adjust', 'Agregar': 'Add', 'Oficina o edificio': 'Office or building', 'Zona': 'Zone', 'Cancelar': 'Cancel', 'Listo': 'Done', 'Más': 'More', 'Girar': 'Rotate', 'Pos. 1': 'Pos. 1', 'Nombre': 'Name', 'Color': 'Colour', 'Borrar': 'Delete', 'Nuevo edificio': 'New building', 'Nombre del edificio o zona (ej. Oficina 2)': 'Name of the building or zone (e.g. Office 2)', 'Zona sin nombre': 'Unnamed zone', '¿Borrar esto del mapa?': 'Delete this from the map?', 'Toca una fila, calle o edificio para moverlo.': 'Tap a row, street or building to move it.',
+  'Áreas': 'Areas', 'Mi ubicación': 'My location', 'Calibrar GPS': 'Calibrate GPS', '¿CÓMO LLEGO?': 'HOW DO I GET THERE?', 'Dejar de seguir': 'Stop following', 'Buscando tu ubicación…': 'Finding your location…', 'Activa la ubicación para Safari en Ajustes > Privacidad > Localización.': 'Turn on location for Safari in Settings > Privacy > Location Services.', 'Primero hay que calibrar el GPS con 2 esquinas de la yarda.': 'First the GPS must be calibrated with 2 corners of the yard.', 'Estás a': 'You are', 'del carro': 'from the car', 'Sigue la línea azul hasta el punto amarillo.': 'Follow the blue line to the yellow dot.', 'Tú (punto azul)': 'You (blue dot)', 'Parece que no estás en la yarda.': 'It looks like you are not in the yard.', 'precisión': 'accuracy', 'CALIBRAR': 'CALIBRATE', 'Párate en una esquina que reconozcas y toca ese mismo lugar en el mapa.': 'Stand at a corner you recognise and tap that same spot on the map.', 'Leyendo el GPS… quédate quieto.': 'Reading GPS… stay still.', 'Punto guardado': 'Point saved', 'Ve a otra esquina lejos de aquí y repite. Con 2 ya funciona; 3 es mejor.': 'Go to another corner far from here and repeat. 2 is enough; 3 is better.', 'No se pudo leer el GPS. Sal a un lugar abierto e inténtalo otra vez.': 'Could not read the GPS. Go to an open spot and try again.', 'Terminar': 'Done', 'Borrar calibración': 'Clear calibration', 'Copiar calibración': 'Copy calibration', 'Calibración copiada. Mándamela para dejarla fija en la app.': 'Calibration copied. Send it to me to make it permanent in the app.', 'puntos': 'points', 'GPS listo': 'GPS ready', 'GPS sin calibrar': 'GPS not calibrated', '¿Borrar la calibración de este celular?': 'Clear the calibration on this phone?', 'GPS débil': 'Weak GPS', 'Calle (carros y personas)': 'Street (cars and people)', 'Separación (no se pasa)': "Divider (can't cross)", 'Ver la fila': 'See the row', 'Editar mapa': 'Edit map', 'Toca una fila o una calle para moverla.': 'Tap a row or a street to move it.', 'Paso': 'Step', 'calle': 'street', 'Calle': 'Street', 'Posición 1': 'Position 1', 'izquierda': 'left', 'derecha': 'right', 'arriba': 'top', 'abajo': 'bottom', 'Es fila': 'Make it a row', 'Es calle': 'Make it a street', 'Los cambios se guardan solo en este celular.': 'Changes are saved on this phone only.', 'Mapa copiado. Pégamelo en el chat para dejarlo fijo para todos.': 'Map copied. Paste it to me in the chat to make it permanent for everyone.', 'Copiar mapa': 'Copy map', '¿Volver al mapa original? Se borran tus cambios en este celular.': 'Go back to the original map? Your changes on this phone will be deleted.', 'EDITAR MAPA': 'EDIT MAP', 'Ancho': 'Width', 'Alto': 'Height', 'Girar': 'Rotate', 'Pos. 1 al otro lado': 'Pos. 1 to other end', 'Borrar calle': 'Delete street', 'Nueva calle': 'New street', 'Deshacer': 'Undo', 'Volver al original': 'Back to original', 'Mover': 'Move', 'tramo': 'section', 'Tramo': 'Section', 'Arrastra el tramo nuevo a su lugar. Las posiciones se reparten según el largo de cada tramo.': 'Drag the new section into place. Positions are shared out by the length of each section.', '¿Quitar la fila': 'Remove row', 'del mapa? Si alguien busca ese código, le saldrá que ya no está en el mapa.': 'from the map? Anyone who searches that code will be told it is no longer on the map.', 'No hay filas borradas.': 'There are no removed rows.', '¿Volver a poner estas filas en el mapa?': 'Put these rows back on the map?', 'Esta fila ya no está en el mapa.': 'This row is no longer on the map.', 'Recuperar filas borradas': 'Restore removed rows', 'Pon el dedo donde empieza la calle y arrástralo hasta donde termina.': 'Put your finger where the street starts and drag to where it ends.', 'Toca el mapa donde lo quieres poner.': 'Tap the map where you want it.', 'Toca algo para moverlo. Toca + para agregar.': 'Tap something to move it. Tap + to add.', 'Fila': 'Row', 'Nombre del edificio u oficina (ej. Oficina 2)': 'Name of the building or office (e.g. Office 2)', 'Nombre de la zona (puede quedar vacío)': 'Zone name (can be empty)', 'Imán': 'Magnet', 'sí': 'on', 'no': 'off', 'Ajuste fino': 'Fine adjust', 'Agregar': 'Add', 'Oficina o edificio': 'Office or building', 'Zona': 'Zone', 'Cancelar': 'Cancel', 'Listo': 'Done', 'Más': 'More', 'Girar': 'Rotate', 'Pos. 1': 'Pos. 1', 'Nombre': 'Name', 'Color': 'Colour', 'Borrar': 'Delete', 'Nuevo edificio': 'New building', 'Nombre del edificio o zona (ej. Oficina 2)': 'Name of the building or zone (e.g. Office 2)', 'Zona sin nombre': 'Unnamed zone', '¿Borrar esto del mapa?': 'Delete this from the map?', 'Toca una fila, calle o edificio para moverlo.': 'Tap a row, street or building to move it.',
   'y': 'and', 'Ubicación en la Yarda': 'Yard Locator', 'No encontrado': 'Not found', 'carros de fondo': 'cars deep', 'carro de fondo': 'car deep'
 };
 let lang = 'es';
@@ -95,7 +95,8 @@ const G = Y.geo, LD = Y.land;
 const SW = 18;
 let SR = new Set(LD.sr || []); // filas Over Flow que en la realidad son calle
 let HR = new Set(LD.hr || []); // filas que Sabik quitó del mapa
-try { const e = JSON.parse(localStorage.getItem('ymapEd') || 'null'); if (e && e.geo && e.st) { for (const k in e.geo) if (G[k]) G[k] = e.geo[k]; LD.st = e.st; SR = new Set(e.sr || []); HR = new Set(e.hr || []); if (e.bx) LD.bx = e.bx; } } catch (e) {}
+let XS = LD.xs || {}; // tramos extra de una fila (ej. A04 sigue después de la bahía de carga)
+try { const e = JSON.parse(localStorage.getItem('ymapEd') || 'null'); if (e && e.geo && e.st) { for (const k in e.geo) if (G[k]) G[k] = e.geo[k]; LD.st = e.st; SR = new Set(e.sr || []); HR = new Set(e.hr || []); XS = e.xs || {}; if (e.bx) LD.bx = e.bx; } } catch (e) {}
 /* Edificios y zonas (oficina, washing, dispatch, entrada, cargadores...). Se pueden mover, renombrar, borrar y crear. */
 if (!LD.bx) LD.bx = [['priv', 'p', ''], ['ac', 'd', ''], ['dc', 'd', ''], ['wash', 'b', 'Washing'], ['dispatch', 'n', 'Dispatch'], ['common', 'w', 'Oficina'], ['entry', 'y', 'Entrada']].filter(a => LD[a[0]]).map(a => ({ b: LD[a[0]].slice(), s: a[1], t: a[2] }));
 const STY = ['w', 'n', 'y', 'b', 'g', 'o', 'd', 'p'];
@@ -112,9 +113,13 @@ const stRect = (b, i, sel) => { const [x, y, w, h] = b, hor = w >= h;
   return '<g' + (i != null ? ' data-st="' + i + '"' : '') + '><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#56616D"/>' +
     (hor ? '<line x1="' + (x + 4) + '" y1="' + (y + h / 2) + '" x2="' + (x + w - 4) + '" y2="' + (y + h / 2) + '"' : '<line x1="' + (x + w / 2) + '" y1="' + (y + 4) + '" x2="' + (x + w / 2) + '" y2="' + (y + h - 4) + '"') +
     ' stroke="#fff" stroke-width="1.6" stroke-dasharray="9 7"/></g>'; };
+const pieces = r => G[r] ? [G[r], ...(XS[r] || [])] : [];
 function dotXY(r, p) {
   const g = G[r]; if (!g) return null;
-  const [x, y, w, h, d] = g, N = nPos(r), t = p ? (p - 0.5) / N : 0.5;
+  const d = g[4], N = nPos(r), P = pieces(r), ax = d === 'y+' || d === 'y-' ? 3 : 2;
+  const L = P.map(q => q[ax]), tot = L.reduce((a, b) => a + b, 0) || 1;
+  let u = (p ? (p - 0.5) / N : 0.5) * tot, k = 0; while (k < P.length - 1 && u > L[k]) { u -= L[k]; k++; }
+  const [x, y, w, h] = P[k], t = Math.min(1, u / (L[k] || 1));
   if (d === 'x+') return [x + t * w, y + h / 2];
   if (d === 'x-') return [x + w - t * w, y + h / 2];
   if (d === 'y+') return [x + w / 2, y + t * h];
@@ -144,6 +149,11 @@ function svgMap(o) {
     s += '</g>';
   }
   const box = (b, fill, txt, col, f) => '<rect x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '" rx="4" fill="' + fill + '" stroke="' + NAVY + '" stroke-width="2"/>' + (lab ? '<text x="' + (b[0] + b[2] / 2) + '" y="' + (b[1] + b[3] / 2) + '" font-size="' + f + '" font-weight="800" fill="' + col + '" text-anchor="middle" dominant-baseline="central" font-family="system-ui,sans-serif">' + esc(txt) + '</text>' : '');
+  for (const r in XS) { if (!G[r] || HR.has(r)) continue; const a = areaOf(r), on = hlSet.has(r), dim = hl && !on, lab2 = lab;
+    XS[r].forEach((q, i) => { const [x, y, w, h] = q, vert = h > w * 1.6, f = Math.min(fs, (vert ? w : h) * 0.8);
+      s += '<g data-' + (o.edit ? 'seg="' + r + ':' + i : 'row="' + r) + '" style="cursor:pointer"' + (dim ? ' opacity="0.45"' : '') + '><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="3" fill="' + (AC[a] || '#888') + '"/>';
+      if (lab2 && f >= 7) s += '<text x="' + (x + w / 2) + '" y="' + (y + h / 2) + '" font-size="' + f + '" font-weight="800" fill="' + ink(a) + '" text-anchor="middle" dominant-baseline="central"' + (vert ? ' transform="rotate(-90 ' + (x + w / 2) + ' ' + (y + h / 2) + ')"' : '') + ' font-family="system-ui,sans-serif">' + esc(r) + '</text>';
+      s += '</g>'; }); }
   LD.bx.forEach((x, i) => { if (x.s !== 'p') s += bxSvg(x, i, o.edit); });
   if (o.me) { const m = o.me;
     if (o.dot) s += '<line x1="' + m.x + '" y1="' + m.y + '" x2="' + o.dot[0] + '" y2="' + o.dot[1] + '" stroke="#1D6FE8" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round"/>';
@@ -155,7 +165,7 @@ function svgMap(o) {
     s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="' + YEL + '" stroke="' + NAVY + '" stroke-width="4"/>'; }
   if (hl && G[hl] && lab) { const [x, y, w, h] = G[hl], ty = y > 40 ? y - 30 : y + h + 8, tw = hl.length * 14 + 20;
     s += '<rect x="' + (x + w / 2 - tw / 2) + '" y="' + ty + '" width="' + tw + '" height="24" rx="6" fill="' + NAVY + '"/><text x="' + (x + w / 2) + '" y="' + (ty + 12) + '" font-size="17" font-weight="900" fill="' + YEL + '" text-anchor="middle" dominant-baseline="central" font-family="system-ui,sans-serif">' + hl + '</text>'; }
-  if (hl && G[hl]) { const [x, y, w, h] = G[hl]; s += '<rect x="' + (x - 3) + '" y="' + (y - 3) + '" width="' + (w + 6) + '" height="' + (h + 6) + '" rx="5" fill="none" stroke="' + YEL + '" stroke-width="5"/><rect x="' + (x - 7) + '" y="' + (y - 7) + '" width="' + (w + 14) + '" height="' + (h + 14) + '" rx="7" fill="none" stroke="' + NAVY + '" stroke-width="3"/>'; }
+  if (hl && G[hl]) for (const [x, y, w, h] of pieces(hl)) { s += '<rect x="' + (x - 3) + '" y="' + (y - 3) + '" width="' + (w + 6) + '" height="' + (h + 6) + '" rx="5" fill="none" stroke="' + YEL + '" stroke-width="5"/><rect x="' + (x - 7) + '" y="' + (y - 7) + '" width="' + (w + 14) + '" height="' + (h + 14) + '" rx="7" fill="none" stroke="' + NAVY + '" stroke-width="3"/>'; }
   if (o.place === 'st') s += '<rect id="edPrev" x="0" y="0" width="0" height="0" fill="#1D6FE8" fill-opacity="0.6"/>';
   if (o.sel) { const b = o.sel, r = o.hr || 8, sw = r / 4, P = 3 * sw;
     s += '<g id="edH"><rect x="' + (b[0] - P) + '" y="' + (b[1] - P) + '" width="' + (b[2] + 2 * P) + '" height="' + (b[3] + 2 * P) + '" fill="#1D6FE8" fill-opacity="0.12" stroke="#1D6FE8" stroke-width="' + sw + '" stroke-dasharray="' + 3 * sw + ' ' + 2 * sw + '"/>';
@@ -472,15 +482,16 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { sto
 
 /* ---------- Editar mapa: tocar, arrastrar y estirar con los dedos ---------- */
 const ED = { on: false, sel: null, undo: [], drag: null, place: null, mag: true, fine: false, tapBlock: 0 };
-const edSnap = () => JSON.stringify({ geo: G, st: LD.st, sr: [...SR], hr: [...HR], bx: LD.bx.map(x => ({ b: x.b, s: x.s, t: x.t })) });
-function edLoad(t) { const e = JSON.parse(t); for (const k in e.geo) G[k] = e.geo[k]; LD.st = e.st; SR = new Set(e.sr); HR = new Set(e.hr || []); if (e.bx) LD.bx = e.bx; }
+const edSnap = () => JSON.stringify({ geo: G, st: LD.st, sr: [...SR], hr: [...HR], xs: XS, bx: LD.bx.map(x => ({ b: x.b, s: x.s, t: x.t })) });
+function edLoad(t) { const e = JSON.parse(t); for (const k in e.geo) G[k] = e.geo[k]; LD.st = e.st; SR = new Set(e.sr); HR = new Set(e.hr || []); XS = e.xs || {}; if (e.bx) LD.bx = e.bx; }
 function edSave() { try { localStorage.setItem('ymapEd', edSnap()); } catch (e) {} }
-function edBox() { const s = ED.sel; if (!s) return null; return s.k === 'r' ? G[s.id] : s.k === 'b' ? (LD.bx[s.i] || {}).b : LD.st[s.i]; }
+function edBox() { const s = ED.sel; if (!s) return null; return s.k === 'r' ? G[s.id] : s.k === 'p' ? (XS[s.id] || [])[s.i] : s.k === 'b' ? (LD.bx[s.i] || {}).b : LD.st[s.i]; }
 function selEl() { const s = ED.sel; if (!s) return null; const f = $('full');
+  if (s.k === 'p') return f.querySelector('[data-seg="' + s.id + ':' + s.i + '"]');
   return s.k === 'r' ? f.querySelector('[data-row="' + s.id + '"]') : f.querySelector(s.k === 'b' ? '[data-bx="' + s.i + '"]' : '[data-st="' + s.i + '"]'); }
 const ppu = () => $('full').scrollWidth / Y.W; // pixeles de pantalla por unidad del mapa
 function toPt(e) { const svg = $('full').querySelector('svg'), p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const m = p.matrixTransform(svg.getScreenCTM().inverse()); return [m.x, m.y]; }
-function edName(s) { return s.k === 'r' ? s.id + (SR.has(s.id) ? ' (' + tr('calle') + ')' : '') : s.k === 'b' ? (tr(LD.bx[s.i].t) || tr('Zona sin nombre')) : tr('Calle') + ' ' + (s.i + 1); }
+function edName(s) { if (s.k === 'p') return s.id + ' · ' + tr('tramo') + ' ' + (s.i + 2); return s.k === 'r' ? s.id + (SR.has(s.id) ? ' (' + tr('calle') + ')' : '') : s.k === 'b' ? (tr(LD.bx[s.i].t) || tr('Zona sin nombre')) : tr('Calle') + ' ' + (s.i + 1); }
 const DIRS = { 'x+': 'izquierda', 'x-': 'derecha', 'y+': 'arriba', 'y-': 'abajo' };
 function edUI() {
   document.body.classList.toggle('edmode', ED.on);
@@ -495,7 +506,7 @@ function edUI() {
   const bar = $('edBar'); bar.hidden = !(ED.on && s && !ED.drag);
   if (bar.hidden) return;
   const isR = s.k === 'r', isB = s.k === 'b', d = isR ? G[s.id][4] : '';
-  $('tDel').hidden = false; $('tName').hidden = $('tCol').hidden = !isB;
+  $('tSeg').hidden = !isR; $('tDel').hidden = false; $('tName').hidden = $('tCol').hidden = !isB;
   $('tFlip').hidden = !isR || !DIRS[d]; $('tSR').hidden = !isR || !(ROWS[s.id] && ROWS[s.id].t === 'O');
   $('tSR').querySelector('b').textContent = isR && SR.has(s.id) ? tr('Fila') : tr('Calle');
   edBarPos();
@@ -509,21 +520,21 @@ function edBarPos() {
 function edDo(f) { ED.undo.push(edSnap()); if (ED.undo.length > 80) ED.undo.shift(); f(); edSave(); drawFull(false); edUI(); }
 function edTap(e) {
   if (Date.now() - ED.tapBlock < 400 || ED.place) return;
-  const t = e.target.closest('[data-h]') ? null : e.target.closest('[data-st],[data-row],[data-bx]');
+  const t = e.target.closest('[data-h]') ? null : e.target.closest('[data-st],[data-row],[data-bx],[data-seg]');
   if (e.target.closest('#edH')) return;
-  if (!t) ED.sel = null; else if (t.dataset.bx != null) ED.sel = { k: 'b', i: +t.dataset.bx }; else if (t.dataset.st != null) ED.sel = { k: 's', i: +t.dataset.st }; else ED.sel = { k: 'r', id: t.dataset.row };
+  if (!t) ED.sel = null; else if (t.dataset.seg != null) { const [r, i] = t.dataset.seg.split(':'); ED.sel = { k: 'p', id: r, i: +i }; } else if (t.dataset.bx != null) ED.sel = { k: 'b', i: +t.dataset.bx }; else if (t.dataset.st != null) ED.sel = { k: 's', i: +t.dataset.st }; else ED.sel = { k: 'r', id: t.dataset.row };
   drawFull(false); edUI();
 }
 /* imán: pega un borde a los bordes de lo que está cerca */
 function snapEdges(nb, skip, ax) { // ax 0 = x, 1 = y. devuelve el ajuste para el borde más cercano
   if (!ED.mag) return 0; const T = 10 / ppu(), o = 1 - ax; let best = T, adj = 0;
-  const all = [...Object.keys(G).filter(k => !(skip.k === 'r' && skip.id === k)).map(k => G[k]), ...LD.st.filter((_, i) => !(skip.k === 's' && skip.i === i)), ...LD.bx.filter((_, i) => !(skip.k === 'b' && skip.i === i)).map(x => x.b)];
+  const all = [...Object.keys(G).filter(k => !(skip.k === 'r' && skip.id === k)).map(k => G[k]), ...Object.keys(XS).flatMap(k => XS[k].filter((_, i) => !(skip.k === 'p' && skip.id === k && skip.i === i))), ...LD.st.filter((_, i) => !(skip.k === 's' && skip.i === i)), ...LD.bx.filter((_, i) => !(skip.k === 'b' && skip.i === i)).map(x => x.b)];
   for (const c of all) { if (c[o] > nb[o] + nb[o + 2] + 80 || c[o] + c[o + 2] < nb[o] - 80) continue;
     for (const ce of [c[ax], c[ax] + c[ax + 2]]) for (const me of [nb[ax], nb[ax] + nb[ax + 2]]) { const d = ce - me; if (Math.abs(d) < best) { best = Math.abs(d); adj = d; } } }
   return adj;
 }
 function snapOne(v, skip, ax, nb) { if (!ED.mag) return 0; const T = 10 / ppu(), o = 1 - ax; let best = T, adj = 0;
-  const all = [...Object.keys(G).filter(k => !(skip.k === 'r' && skip.id === k)).map(k => G[k]), ...LD.st.filter((_, i) => !(skip.k === 's' && skip.i === i)), ...LD.bx.filter((_, i) => !(skip.k === 'b' && skip.i === i)).map(x => x.b)];
+  const all = [...Object.keys(G).filter(k => !(skip.k === 'r' && skip.id === k)).map(k => G[k]), ...Object.keys(XS).flatMap(k => XS[k].filter((_, i) => !(skip.k === 'p' && skip.id === k && skip.i === i))), ...LD.st.filter((_, i) => !(skip.k === 's' && skip.i === i)), ...LD.bx.filter((_, i) => !(skip.k === 'b' && skip.i === i)).map(x => x.b)];
   for (const c of all) { if (c[o] > nb[o] + nb[o + 2] + 80 || c[o] + c[o + 2] < nb[o] - 80) continue; for (const ce of [c[ax], c[ax] + c[ax + 2]]) { const d = ce - v; if (Math.abs(d) < best) { best = Math.abs(d); adj = d; } } }
   return adj; }
 function dragBox(p) {
@@ -579,8 +590,14 @@ fullEl.addEventListener('pointerup', edUp); fullEl.addEventListener('pointercanc
 fullEl.addEventListener('scroll', () => { if (ED.on) edBarPos(); });
 /* barra flotante */
 $('tDel').onclick = () => { const s = ED.sel; if (!s) return;
+  if (s.k === 'p') { edDo(() => { XS[s.id].splice(s.i, 1); if (!XS[s.id].length) delete XS[s.id]; ED.sel = null; }); return; }
   if (s.k === 'r') { if (!confirm(tr('¿Quitar la fila') + ' ' + s.id + ' ' + tr('del mapa? Si alguien busca ese código, le saldrá que ya no está en el mapa.'))) return; edDo(() => { HR.add(s.id); ED.sel = null; }); return; }
   if (!confirm(tr('¿Borrar esto del mapa?'))) return; edDo(() => { (s.k === 'b' ? LD.bx : LD.st).splice(s.i, 1); ED.sel = null; }); };
+$('tSeg').onclick = () => { const s = ED.sel; if (!s || s.k !== 'r') return; const g = G[s.id], hor = g[4] !== 'y+' && g[4] !== 'y-';
+  edDo(() => { const list = XS[s.id] = XS[s.id] || []; const last = list.length ? list[list.length - 1] : g, rev = g[4] === 'x-' || g[4] === 'y-';
+    const n = hor ? [rev ? last[0] - last[2] - 30 : last[0] + last[2] + 30, last[1], Math.round(last[2] / 2), last[3]] : [last[0], rev ? last[1] - last[3] - 30 : last[1] + last[3] + 30, last[2], Math.round(last[3] / 2)];
+    list.push(n); ED.sel = { k: 'p', id: s.id, i: list.length - 1 }; });
+  toast(tr('Arrastra el tramo nuevo a su lugar. Las posiciones se reparten según el largo de cada tramo.')); };
 $('eRest').onclick = () => { $('edMoreM').hidden = true; if (!HR.size) { toast(tr('No hay filas borradas.')); return; }
   if (!confirm(tr('¿Volver a poner estas filas en el mapa?') + ' ' + [...HR].join(', '))) return; edDo(() => { HR.clear(); }); };
 $('tRot').onclick = () => { if (ED.sel) edDo(() => { const b = edBox(), cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2; [b[2], b[3]] = [b[3], b[2]]; b[0] = Math.round(cx - b[2] / 2); b[1] = Math.round(cy - b[3] / 2);
