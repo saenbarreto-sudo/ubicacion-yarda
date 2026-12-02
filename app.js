@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '1.6.0';
+const VERSION = '1.7.0';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -191,6 +191,8 @@ const SCR = ['home', 'res', 'nf', 'map', 'area'];
 function show(id, title) {
   SCR.forEach(s => $('s-' + s).hidden = s !== id);
   $('back').hidden = id === 'home'; $('ttl').textContent = title || tr('Ubicación en la Yarda');
+  document.body.classList.toggle('mapfs', id === 'map'); // mapa en pantalla completa
+  document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
   window.scrollTo(0, 0);
 }
 function go(h) { if (location.hash === h) route(); else location.hash = h; }
