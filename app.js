@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -33,7 +33,7 @@ const EN = {
   'No se pudo abrir la cámara. Revisa el permiso en Ajustes > Safari > Cámara.': "Couldn't open the camera. Check Settings > Safari > Camera.",
   'No encontré un código de ubicación en:': "I didn't find a location code in:", 'Mapa de la yarda': 'Yard map',
   'Toca una fila para ver su nombre.': 'Tap a row to see its name.', 'Abre o cierra dos dedos para acercar o alejar.': 'Pinch with two fingers to zoom in or out.', 'Entrada': 'Entrance', 'Oficina': 'Office',
-  'Áreas': 'Areas', 'Mi ubicación': 'My location', 'Calibrar GPS': 'Calibrate GPS', '¿CÓMO LLEGO?': 'HOW DO I GET THERE?', 'Dejar de seguir': 'Stop following', 'Buscando tu ubicación…': 'Finding your location…', 'Activa la ubicación para Safari en Ajustes > Privacidad > Localización.': 'Turn on location for Safari in Settings > Privacy > Location Services.', 'Primero hay que calibrar el GPS con 2 esquinas de la yarda.': 'First the GPS must be calibrated with 2 corners of the yard.', 'Estás a': 'You are', 'del carro': 'from the car', 'Sigue la línea azul hasta el punto amarillo.': 'Follow the blue line to the yellow dot.', 'Tú (punto azul)': 'You (blue dot)', 'Parece que no estás en la yarda.': 'It looks like you are not in the yard.', 'precisión': 'accuracy', 'CALIBRAR': 'CALIBRATE', 'Párate en una esquina que reconozcas y toca ese mismo lugar en el mapa.': 'Stand at a corner you recognise and tap that same spot on the map.', 'Leyendo el GPS… quédate quieto.': 'Reading GPS… stay still.', 'Punto guardado': 'Point saved', 'Ve a otra esquina lejos de aquí y repite. Con 2 ya funciona; 3 es mejor.': 'Go to another corner far from here and repeat. 2 is enough; 3 is better.', 'No se pudo leer el GPS. Sal a un lugar abierto e inténtalo otra vez.': 'Could not read the GPS. Go to an open spot and try again.', 'Terminar': 'Done', 'Borrar calibración': 'Clear calibration', 'Copiar calibración': 'Copy calibration', 'Calibración copiada. Mándamela para dejarla fija en la app.': 'Calibration copied. Send it to me to make it permanent in the app.', 'puntos': 'points', 'GPS listo': 'GPS ready', 'GPS sin calibrar': 'GPS not calibrated', '¿Borrar la calibración de este celular?': 'Clear the calibration on this phone?', 'GPS débil': 'Weak GPS', 'Calle (carros y personas)': 'Street (cars and people)', 'Separación (no se pasa)': "Divider (can't cross)", 'Ver la fila': 'See the row', 'Editar mapa': 'Edit map', 'Toca una fila o una calle para moverla.': 'Tap a row or a street to move it.', 'Paso': 'Step', 'calle': 'street', 'Calle': 'Street', 'Posición 1': 'Position 1', 'izquierda': 'left', 'derecha': 'right', 'arriba': 'top', 'abajo': 'bottom', 'Es fila': 'Make it a row', 'Es calle': 'Make it a street', 'Los cambios se guardan solo en este celular.': 'Changes are saved on this phone only.', 'Mapa copiado. Pégamelo en el chat para dejarlo fijo para todos.': 'Map copied. Paste it to me in the chat to make it permanent for everyone.', 'Copiar mapa': 'Copy map', '¿Volver al mapa original? Se borran tus cambios en este celular.': 'Go back to the original map? Your changes on this phone will be deleted.', 'EDITAR MAPA': 'EDIT MAP', 'Ancho': 'Width', 'Alto': 'Height', 'Girar': 'Rotate', 'Pos. 1 al otro lado': 'Pos. 1 to other end', 'Borrar calle': 'Delete street', 'Nueva calle': 'New street', 'Deshacer': 'Undo', 'Volver al original': 'Back to original', 'Mover': 'Move',
+  'Áreas': 'Areas', 'Mi ubicación': 'My location', 'Calibrar GPS': 'Calibrate GPS', '¿CÓMO LLEGO?': 'HOW DO I GET THERE?', 'Dejar de seguir': 'Stop following', 'Buscando tu ubicación…': 'Finding your location…', 'Activa la ubicación para Safari en Ajustes > Privacidad > Localización.': 'Turn on location for Safari in Settings > Privacy > Location Services.', 'Primero hay que calibrar el GPS con 2 esquinas de la yarda.': 'First the GPS must be calibrated with 2 corners of the yard.', 'Estás a': 'You are', 'del carro': 'from the car', 'Sigue la línea azul hasta el punto amarillo.': 'Follow the blue line to the yellow dot.', 'Tú (punto azul)': 'You (blue dot)', 'Parece que no estás en la yarda.': 'It looks like you are not in the yard.', 'precisión': 'accuracy', 'CALIBRAR': 'CALIBRATE', 'Párate en una esquina que reconozcas y toca ese mismo lugar en el mapa.': 'Stand at a corner you recognise and tap that same spot on the map.', 'Leyendo el GPS… quédate quieto.': 'Reading GPS… stay still.', 'Punto guardado': 'Point saved', 'Ve a otra esquina lejos de aquí y repite. Con 2 ya funciona; 3 es mejor.': 'Go to another corner far from here and repeat. 2 is enough; 3 is better.', 'No se pudo leer el GPS. Sal a un lugar abierto e inténtalo otra vez.': 'Could not read the GPS. Go to an open spot and try again.', 'Terminar': 'Done', 'Borrar calibración': 'Clear calibration', 'Copiar calibración': 'Copy calibration', 'Calibración copiada. Mándamela para dejarla fija en la app.': 'Calibration copied. Send it to me to make it permanent in the app.', 'puntos': 'points', 'GPS listo': 'GPS ready', 'GPS sin calibrar': 'GPS not calibrated', '¿Borrar la calibración de este celular?': 'Clear the calibration on this phone?', 'GPS débil': 'Weak GPS', 'Calle (carros y personas)': 'Street (cars and people)', 'Separación (no se pasa)': "Divider (can't cross)", 'Ver la fila': 'See the row', 'Editar mapa': 'Edit map', 'Toca una fila o una calle para moverla.': 'Tap a row or a street to move it.', 'Paso': 'Step', 'calle': 'street', 'Calle': 'Street', 'Posición 1': 'Position 1', 'izquierda': 'left', 'derecha': 'right', 'arriba': 'top', 'abajo': 'bottom', 'Es fila': 'Make it a row', 'Es calle': 'Make it a street', 'Los cambios se guardan solo en este celular.': 'Changes are saved on this phone only.', 'Mapa copiado. Pégamelo en el chat para dejarlo fijo para todos.': 'Map copied. Paste it to me in the chat to make it permanent for everyone.', 'Copiar mapa': 'Copy map', '¿Volver al mapa original? Se borran tus cambios en este celular.': 'Go back to the original map? Your changes on this phone will be deleted.', 'EDITAR MAPA': 'EDIT MAP', 'Ancho': 'Width', 'Alto': 'Height', 'Girar': 'Rotate', 'Pos. 1 al otro lado': 'Pos. 1 to other end', 'Borrar calle': 'Delete street', 'Nueva calle': 'New street', 'Deshacer': 'Undo', 'Volver al original': 'Back to original', 'Mover': 'Move', 'Pon el dedo donde empieza la calle y arrástralo hasta donde termina.': 'Put your finger where the street starts and drag to where it ends.', 'Toca el mapa donde lo quieres poner.': 'Tap the map where you want it.', 'Toca algo para moverlo. Toca + para agregar.': 'Tap something to move it. Tap + to add.', 'Fila': 'Row', 'Nombre del edificio u oficina (ej. Oficina 2)': 'Name of the building or office (e.g. Office 2)', 'Nombre de la zona (puede quedar vacío)': 'Zone name (can be empty)', 'Imán': 'Magnet', 'sí': 'on', 'no': 'off', 'Ajuste fino': 'Fine adjust', 'Agregar': 'Add', 'Oficina o edificio': 'Office or building', 'Zona': 'Zone', 'Cancelar': 'Cancel', 'Listo': 'Done', 'Más': 'More', 'Girar': 'Rotate', 'Pos. 1': 'Pos. 1', 'Nombre': 'Name', 'Color': 'Colour', 'Borrar': 'Delete', 'Nuevo edificio': 'New building', 'Nombre del edificio o zona (ej. Oficina 2)': 'Name of the building or zone (e.g. Office 2)', 'Zona sin nombre': 'Unnamed zone', '¿Borrar esto del mapa?': 'Delete this from the map?', 'Toca una fila, calle o edificio para moverlo.': 'Tap a row, street or building to move it.',
   'y': 'and', 'Ubicación en la Yarda': 'Yard Locator', 'No encontrado': 'Not found', 'carros de fondo': 'cars deep', 'carro de fondo': 'car deep'
 };
 let lang = 'es';
@@ -94,7 +94,19 @@ const G = Y.geo, LD = Y.land;
 /* Calles: rectángulos donde pasan carros y personas. Sabik puede corregir el mapa con "Editar mapa" (se guarda en este celular). */
 const SW = 18;
 let SR = new Set(LD.sr || []); // filas Over Flow que en la realidad son calle
-try { const e = JSON.parse(localStorage.getItem('ymapEd') || 'null'); if (e && e.geo && e.st) { for (const k in e.geo) if (G[k]) G[k] = e.geo[k]; LD.st = e.st; SR = new Set(e.sr || []); } } catch (e) {}
+try { const e = JSON.parse(localStorage.getItem('ymapEd') || 'null'); if (e && e.geo && e.st) { for (const k in e.geo) if (G[k]) G[k] = e.geo[k]; LD.st = e.st; SR = new Set(e.sr || []); if (e.bx) LD.bx = e.bx; } } catch (e) {}
+/* Edificios y zonas (oficina, washing, dispatch, entrada, cargadores...). Se pueden mover, renombrar, borrar y crear. */
+if (!LD.bx) LD.bx = [['priv', 'p', ''], ['ac', 'd', ''], ['dc', 'd', ''], ['wash', 'b', 'Washing'], ['dispatch', 'n', 'Dispatch'], ['common', 'w', 'Oficina'], ['entry', 'y', 'Entrada']].filter(a => LD[a[0]]).map(a => ({ b: LD[a[0]].slice(), s: a[1], t: a[2] }));
+const STY = ['w', 'n', 'y', 'b', 'g', 'o', 'd', 'p'];
+function bxSvg(x, i, edit) { const [bx, by, bw, bh] = x.b, st = x.s; let s = '<g' + (edit ? ' data-bx="' + i + '"' : '') + '>';
+  if (st === 'p') s += '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="6" fill="none" stroke="' + NAVY + '" stroke-width="3" stroke-dasharray="8 5"/>';
+  else if (st === 'd') s += '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>';
+  else { const C = { w: ['#fff', NAVY], n: [NAVY, '#fff'], y: [YEL, NAVY], b: ['#BFE3F2', NAVY], g: ['#9BD4A5', NAVY], o: ['#F6B26B', NAVY] }[st] || ['#fff', NAVY];
+    s += '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="4" fill="' + C[0] + '" stroke="' + NAVY + '" stroke-width="2"/>'; x.c = C[1]; }
+  if (edit && (st === 'p' || st === 'd')) s += '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" fill="none" stroke="rgba(0,0,0,0.001)" stroke-width="12"/>';
+  if (x.t) { const f = Math.max(7, Math.min(12, bh * 0.45, bw / Math.max(3, tr(x.t).length) * 1.7));
+    s += '<text x="' + (bx + bw / 2) + '" y="' + (by + bh / 2) + '" font-size="' + f + '" font-weight="800" fill="' + (st === 'd' ? '#fff' : (x.c || NAVY)) + '" text-anchor="middle" dominant-baseline="central" font-family="system-ui,sans-serif">' + esc(tr(x.t)) + '</text>'; }
+  return s + '</g>'; }
 const stRect = (b, i, sel) => { const [x, y, w, h] = b, hor = w >= h;
   return '<g' + (i != null ? ' data-st="' + i + '"' : '') + '><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#56616D"/>' +
     (hor ? '<line x1="' + (x + 4) + '" y1="' + (y + h / 2) + '" x2="' + (x + w - 4) + '" y2="' + (y + h / 2) + '"' : '<line x1="' + (x + w / 2) + '" y1="' + (y + 4) + '" x2="' + (x + w / 2) + '" y2="' + (y + h - 4) + '"') +
@@ -116,7 +128,7 @@ function svgMap(o) {
   let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb.join(' ') + '"' + (o.w ? ' width="' + o.w + '" height="' + Math.round(o.w * vb[3] / vb[2]) + '"' : '') + ' role="img" aria-label="' + esc(o.aria || tr('Mapa de la yarda')) + '">';
   s += '<rect x="0" y="0" width="' + Y.W + '" height="' + Y.H + '" fill="#C9D1D9"/>';
   // parqueadero privado
-  const pv = LD.priv; s += '<rect x="' + pv[0] + '" y="' + pv[1] + '" width="' + pv[2] + '" height="' + pv[3] + '" rx="6" fill="none" stroke="' + NAVY + '" stroke-width="3" stroke-dasharray="8 5"/>';
+  LD.bx.forEach((x, i) => { if (x.s === 'p') s += bxSvg(x, i, o.edit); });
   LD.st.forEach((b, i) => { s += stRect(b, o.edit ? i : null); });
   for (const r in G) {
     const [x, y, w, h] = G[r], a = areaOf(r), of = ROWS[r] && ROWS[r].t === 'O', on = hlSet.has(r), dim = hl && !on;
@@ -130,12 +142,7 @@ function svgMap(o) {
     s += '</g>';
   }
   const box = (b, fill, txt, col, f) => '<rect x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '" rx="4" fill="' + fill + '" stroke="' + NAVY + '" stroke-width="2"/>' + (lab ? '<text x="' + (b[0] + b[2] / 2) + '" y="' + (b[1] + b[3] / 2) + '" font-size="' + f + '" font-weight="800" fill="' + col + '" text-anchor="middle" dominant-baseline="central" font-family="system-ui,sans-serif">' + esc(txt) + '</text>' : '');
-  s += '<rect x="' + LD.ac[0] + '" y="' + LD.ac[1] + '" width="' + LD.ac[2] + '" height="' + LD.ac[3] + '" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>';
-  s += '<rect x="' + LD.dc[0] + '" y="' + LD.dc[1] + '" width="' + LD.dc[2] + '" height="' + LD.dc[3] + '" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>';
-  s += box(LD.wash, '#BFE3F2', 'Washing', NAVY, 10);
-  s += box(LD.dispatch, NAVY, 'Dispatch', '#fff', 11);
-  s += box(LD.common, '#fff', tr('Oficina'), NAVY, 11);
-  s += box(LD.entry, YEL, tr('Entrada'), NAVY, 9);
+  LD.bx.forEach((x, i) => { if (x.s !== 'p') s += bxSvg(x, i, o.edit); });
   if (o.me) { const m = o.me;
     if (o.dot) s += '<line x1="' + m.x + '" y1="' + m.y + '" x2="' + o.dot[0] + '" y2="' + o.dot[1] + '" stroke="#1D6FE8" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round"/>';
     s += '<circle cx="' + m.x + '" cy="' + m.y + '" r="' + Math.max(14, m.r) + '" fill="#1D6FE8" fill-opacity="0.15" stroke="#1D6FE8" stroke-opacity="0.4"/>';
@@ -147,7 +154,15 @@ function svgMap(o) {
   if (hl && G[hl] && lab) { const [x, y, w, h] = G[hl], ty = y > 40 ? y - 30 : y + h + 8, tw = hl.length * 14 + 20;
     s += '<rect x="' + (x + w / 2 - tw / 2) + '" y="' + ty + '" width="' + tw + '" height="24" rx="6" fill="' + NAVY + '"/><text x="' + (x + w / 2) + '" y="' + (ty + 12) + '" font-size="17" font-weight="900" fill="' + YEL + '" text-anchor="middle" dominant-baseline="central" font-family="system-ui,sans-serif">' + hl + '</text>'; }
   if (hl && G[hl]) { const [x, y, w, h] = G[hl]; s += '<rect x="' + (x - 3) + '" y="' + (y - 3) + '" width="' + (w + 6) + '" height="' + (h + 6) + '" rx="5" fill="none" stroke="' + YEL + '" stroke-width="5"/><rect x="' + (x - 7) + '" y="' + (y - 7) + '" width="' + (w + 14) + '" height="' + (h + 14) + '" rx="7" fill="none" stroke="' + NAVY + '" stroke-width="3"/>'; }
-  if (o.sel) { const b = o.sel; s += '<rect x="' + (b[0] - 4) + '" y="' + (b[1] - 4) + '" width="' + (b[2] + 8) + '" height="' + (b[3] + 8) + '" fill="none" stroke="#1D6FE8" stroke-width="4" stroke-dasharray="8 5"/>'; }
+  if (o.place === 'st') s += '<rect id="edPrev" x="0" y="0" width="0" height="0" fill="#1D6FE8" fill-opacity="0.6"/>';
+  if (o.sel) { const b = o.sel, r = o.hr || 8, sw = r / 4, P = 3 * sw;
+    s += '<g id="edH"><rect x="' + (b[0] - P) + '" y="' + (b[1] - P) + '" width="' + (b[2] + 2 * P) + '" height="' + (b[3] + 2 * P) + '" fill="#1D6FE8" fill-opacity="0.12" stroke="#1D6FE8" stroke-width="' + sw + '" stroke-dasharray="' + 3 * sw + ' ' + 2 * sw + '"/>';
+    const xs = { w: b[0] - P, c: b[0] + b[2] / 2, e: b[0] + b[2] + P }, ys = { n: b[1] - P, c: b[1] + b[3] / 2, s: b[1] + b[3] + P };
+    const small = Math.min(b[2], b[3]) * (o.ppu || 1) < 44, hor = b[2] >= b[3];
+    for (const [k, hx, hy] of [['nw', 'w', 'n'], ['n', 'c', 'n'], ['ne', 'e', 'n'], ['e', 'e', 'c'], ['se', 'e', 's'], ['s', 'c', 's'], ['sw', 'w', 's'], ['w', 'w', 'c']]) {
+      if (small && (k.length === 2 || (hor ? (k === 'n' || k === 's') : (k === 'e' || k === 'w')))) continue; // en algo delgado solo las puntas
+      s += '<circle data-h="' + k + '" cx="' + xs[hx] + '" cy="' + ys[hy] + '" r="' + r + '" fill="#fff" stroke="#1D6FE8" stroke-width="' + sw * 1.4 + '"/>'; }
+    s += '</g>'; }
   return s + '</svg>';
 }
 function cropFor(r, pt) {
@@ -234,7 +249,9 @@ function mapScreen(arg) {
 }
 function drawFull(center) {
   const box = $('full'), w = Math.round(box.clientWidth * zoom);
-  if (ED.on) { box.innerHTML = svgMap({ w, fs: 15, edit: true, sel: edBox() }); if (center) centerMap(); return; }
+  if (ED.on) { const pu = w / Y.W; box.innerHTML = svgMap({ w, fs: 15, edit: true, sel: edBox(), hr: 13 / pu, ppu: pu, place: ED.place });
+    const el = selEl(); if (el) el.style.touchAction = 'none'; const hh = $('edH'); if (hh) hh.style.touchAction = 'none'; box.style.touchAction = ED.place ? 'none' : '';
+    if (center) centerMap(); return; }
   box.innerHTML = svgMap({ hl: mapTarget.r, dot: mapTarget.dot ? mapTarget.pt : null, w, fs: 15, dotR: 12, me: GPS.me, cal: GPS.calibrating ? GPS.cal : null });
   if (center) centerMap();
 }
@@ -271,7 +288,7 @@ $('full').addEventListener('touchmove', e => {
   const box = $('full'), a = tPt(e.touches[0], box), b = tPt(e.touches[1], box);
   setZoom(pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, pinch.px, pinch.py);
 }, { passive: false });
-$('full').addEventListener('touchend', e => { if (pinch && e.touches.length < 2) { pinch = null; pinched = Date.now(); } });
+$('full').addEventListener('touchend', e => { if (pinch && e.touches.length < 2) { pinch = null; pinched = Date.now(); if (ED.on) { drawFull(false); edUI(); } } });
 ['gesturestart', 'gesturechange'].forEach(ev => $('full').addEventListener(ev, e => e.preventDefault()));
 $('full').addEventListener('wheel', e => {
   if (!e.ctrlKey) return; e.preventDefault();
@@ -449,51 +466,143 @@ $('scan').onclick = startScan;
 $('camC').onclick = () => { stopScan(); $('cam').hidden = true; };
 document.addEventListener('visibilitychange', () => { if (document.hidden) { stopScan(); $('cam').hidden = true; } });
 
-/* ---------- Editar mapa: Sabik corrige filas y calles a mano ---------- */
-const ED = { on: false, sel: null, step: 5, undo: [] };
-const edSnap = () => JSON.stringify({ geo: G, st: LD.st, sr: [...SR] });
-function edLoad(t) { const e = JSON.parse(t); for (const k in e.geo) G[k] = e.geo[k]; LD.st = e.st; SR = new Set(e.sr); }
+/* ---------- Editar mapa: tocar, arrastrar y estirar con los dedos ---------- */
+const ED = { on: false, sel: null, undo: [], drag: null, place: null, mag: true, fine: false, tapBlock: 0 };
+const edSnap = () => JSON.stringify({ geo: G, st: LD.st, sr: [...SR], bx: LD.bx.map(x => ({ b: x.b, s: x.s, t: x.t })) });
+function edLoad(t) { const e = JSON.parse(t); for (const k in e.geo) G[k] = e.geo[k]; LD.st = e.st; SR = new Set(e.sr); if (e.bx) LD.bx = e.bx; }
 function edSave() { try { localStorage.setItem('ymapEd', edSnap()); } catch (e) {} }
-function edBox() { const s = ED.sel; if (!s) return null; return s.k === 'r' ? G[s.id] : LD.st[s.i]; }
+function edBox() { const s = ED.sel; if (!s) return null; return s.k === 'r' ? G[s.id] : s.k === 'b' ? (LD.bx[s.i] || {}).b : LD.st[s.i]; }
+function selEl() { const s = ED.sel; if (!s) return null; const f = $('full');
+  return s.k === 'r' ? f.querySelector('[data-row="' + s.id + '"]') : f.querySelector(s.k === 'b' ? '[data-bx="' + s.i + '"]' : '[data-st="' + s.i + '"]'); }
+const ppu = () => $('full').scrollWidth / Y.W; // pixeles de pantalla por unidad del mapa
+function toPt(e) { const svg = $('full').querySelector('svg'), p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const m = p.matrixTransform(svg.getScreenCTM().inverse()); return [m.x, m.y]; }
+function edName(s) { return s.k === 'r' ? s.id + (SR.has(s.id) ? ' (' + tr('calle') + ')' : '') : s.k === 'b' ? (tr(LD.bx[s.i].t) || tr('Zona sin nombre')) : tr('Calle') + ' ' + (s.i + 1); }
 const DIRS = { 'x+': 'izquierda', 'x-': 'derecha', 'y+': 'arriba', 'y-': 'abajo' };
 function edUI() {
-  $('edP').hidden = !ED.on; $('eBtn').hidden = ED.on;
+  document.body.classList.toggle('edmode', ED.on);
+  $('eBtn').hidden = ED.on;
+  ['edTop', 'edBot'].forEach(i => $(i).hidden = !ED.on);
   const s = ED.sel, b = edBox();
-  $('edTools').hidden = !s;
-  $('eStep').querySelector('span').textContent = tr('Paso') + ': ' + ED.step;
   $('eUndo').disabled = !ED.undo.length;
-  if (!s) { $('edS').textContent = tr('Toca una fila o una calle para moverla.'); return; }
-  const isR = s.k === 'r', d = isR ? G[s.id][4] : '';
-  $('edS').textContent = (isR ? s.id + (SR.has(s.id) ? ' (' + tr('calle') + ')' : '') : tr('Calle') + ' ' + (s.i + 1)) + ' · ' + Math.round(b[2]) + '×' + Math.round(b[3]) +
-    (DIRS[d] ? ' · ' + tr('Posición 1') + ': ' + tr(DIRS[d]) : '');
-  $('eFlip').hidden = !isR || !DIRS[d]; $('eSR').hidden = !isR || !(ROWS[s.id] && ROWS[s.id].t === 'O'); $('eDel').hidden = isR;
-  $('eSR').querySelector('span').textContent = isR && SR.has(s.id) ? tr('Es fila') : tr('Es calle');
+  $('edHint').hidden = !ED.place;
+  if (ED.place) $('edHint').textContent = ED.place === 'st' ? tr('Pon el dedo donde empieza la calle y arrástralo hasta donde termina.') : tr('Toca el mapa donde lo quieres poner.');
+  $('edS').textContent = !ED.on ? '' : s && b ? edName(s) + ' · ' + Math.round(b[2]) + '×' + Math.round(b[3]) : tr('Toca algo para moverlo. Toca + para agregar.');
+  $('edPad').hidden = !(ED.on && ED.fine && s);
+  const bar = $('edBar'); bar.hidden = !(ED.on && s && !ED.drag);
+  if (bar.hidden) return;
+  const isR = s.k === 'r', isB = s.k === 'b', d = isR ? G[s.id][4] : '';
+  $('tDel').hidden = isR; $('tName').hidden = $('tCol').hidden = !isB;
+  $('tFlip').hidden = !isR || !DIRS[d]; $('tSR').hidden = !isR || !(ROWS[s.id] && ROWS[s.id].t === 'O');
+  $('tSR').querySelector('b').textContent = isR && SR.has(s.id) ? tr('Fila') : tr('Calle');
+  edBarPos();
 }
-function edDo(f) { ED.undo.push(edSnap()); if (ED.undo.length > 60) ED.undo.shift(); f(); edSave(); drawFull(false); edUI(); }
+function edBarPos() {
+  const bar = $('edBar'), h = $('edH'); if (bar.hidden || !h) return;
+  const r = h.getBoundingClientRect(), bw = bar.offsetWidth, bh = bar.offsetHeight, top0 = $('edTop').getBoundingClientRect().bottom + 6;
+  let y = r.top - bh - 12; if (y < top0) y = r.bottom + 12; if (y + bh > innerHeight - 90) y = Math.max(top0, innerHeight - 90 - bh);
+  bar.style.top = y + 'px'; bar.style.left = Math.max(6, Math.min(innerWidth - bw - 6, r.left + r.width / 2 - bw / 2)) + 'px';
+}
+function edDo(f) { ED.undo.push(edSnap()); if (ED.undo.length > 80) ED.undo.shift(); f(); edSave(); drawFull(false); edUI(); }
 function edTap(e) {
-  const t = e.target.closest('[data-st],[data-row]');
-  if (!t) ED.sel = null; else if (t.dataset.st != null) ED.sel = { k: 's', i: +t.dataset.st }; else ED.sel = { k: 'r', id: t.dataset.row };
+  if (Date.now() - ED.tapBlock < 400 || ED.place) return;
+  const t = e.target.closest('[data-h]') ? null : e.target.closest('[data-st],[data-row],[data-bx]');
+  if (e.target.closest('#edH')) return;
+  if (!t) ED.sel = null; else if (t.dataset.bx != null) ED.sel = { k: 'b', i: +t.dataset.bx }; else if (t.dataset.st != null) ED.sel = { k: 's', i: +t.dataset.st }; else ED.sel = { k: 'r', id: t.dataset.row };
   drawFull(false); edUI();
 }
-const edMv = (dx, dy) => () => { if (ED.sel) edDo(() => { const b = edBox(); b[0] += dx * ED.step; b[1] += dy * ED.step; }); };
-const edSz = (dw, dh) => () => { if (ED.sel) edDo(() => { const b = edBox(); b[2] = Math.max(6, b[2] + dw * ED.step); b[3] = Math.max(6, b[3] + dh * ED.step); }); };
-$('eU').onclick = edMv(0, -1); $('eD').onclick = edMv(0, 1); $('eL').onclick = edMv(-1, 0); $('eR').onclick = edMv(1, 0);
-$('eW-').onclick = edSz(-1, 0); $('eW+').onclick = edSz(1, 0); $('eH-').onclick = edSz(0, -1); $('eH+').onclick = edSz(0, 1);
-$('eStep').onclick = () => { ED.step = ED.step === 1 ? 5 : ED.step === 5 ? 20 : 1; edUI(); };
-$('eRot').onclick = () => { if (ED.sel) edDo(() => { const b = edBox(), cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2; [b[2], b[3]] = [b[3], b[2]]; b[0] = cx - b[2] / 2; b[1] = cy - b[3] / 2;
+/* imán: pega un borde a los bordes de lo que está cerca */
+function snapEdges(nb, skip, ax) { // ax 0 = x, 1 = y. devuelve el ajuste para el borde más cercano
+  if (!ED.mag) return 0; const T = 10 / ppu(), o = 1 - ax; let best = T, adj = 0;
+  const all = [...Object.keys(G).filter(k => !(skip.k === 'r' && skip.id === k)).map(k => G[k]), ...LD.st.filter((_, i) => !(skip.k === 's' && skip.i === i)), ...LD.bx.filter((_, i) => !(skip.k === 'b' && skip.i === i)).map(x => x.b)];
+  for (const c of all) { if (c[o] > nb[o] + nb[o + 2] + 80 || c[o] + c[o + 2] < nb[o] - 80) continue;
+    for (const ce of [c[ax], c[ax] + c[ax + 2]]) for (const me of [nb[ax], nb[ax] + nb[ax + 2]]) { const d = ce - me; if (Math.abs(d) < best) { best = Math.abs(d); adj = d; } } }
+  return adj;
+}
+function snapOne(v, skip, ax, nb) { if (!ED.mag) return 0; const T = 10 / ppu(), o = 1 - ax; let best = T, adj = 0;
+  const all = [...Object.keys(G).filter(k => !(skip.k === 'r' && skip.id === k)).map(k => G[k]), ...LD.st.filter((_, i) => !(skip.k === 's' && skip.i === i)), ...LD.bx.filter((_, i) => !(skip.k === 'b' && skip.i === i)).map(x => x.b)];
+  for (const c of all) { if (c[o] > nb[o] + nb[o + 2] + 80 || c[o] + c[o + 2] < nb[o] - 80) continue; for (const ce of [c[ax], c[ax] + c[ax + 2]]) { const d = ce - v; if (Math.abs(d) < best) { best = Math.abs(d); adj = d; } } }
+  return adj; }
+function dragBox(p) {
+  const D = ED.drag, b0 = D.b0, dx = p[0] - D.p0[0], dy = p[1] - D.p0[1];
+  if (D.mode === 'move') { const nb = [b0[0] + dx, b0[1] + dy, b0[2], b0[3]]; nb[0] += snapEdges(nb, ED.sel, 0); nb[1] += snapEdges(nb, ED.sel, 1); return nb; }
+  let [x, y, w, h] = b0; const hd = D.h, m = 6;
+  if (hd.includes('e')) { w = Math.max(m, b0[2] + dx); w += snapOne(x + w, ED.sel, 0, [x, y, w, h]); }
+  if (hd.includes('w')) { x = Math.min(b0[0] + b0[2] - m, b0[0] + dx); x += snapOne(x, ED.sel, 0, [x, y, w, h]); w = b0[0] + b0[2] - x; }
+  if (hd.includes('s')) { h = Math.max(m, b0[3] + dy); h += snapOne(y + h, ED.sel, 1, [x, y, w, h]); }
+  if (hd.includes('n')) { y = Math.min(b0[1] + b0[3] - m, b0[1] + dy); y += snapOne(y, ED.sel, 1, [x, y, w, h]); h = b0[1] + b0[3] - y; }
+  return [x, y, w, h];
+}
+const fullEl = $('full');
+fullEl.addEventListener('pointerdown', e => {
+  if (!ED.on || pinch) return;
+  if (ED.place) { e.preventDefault(); fullEl.setPointerCapture(e.pointerId); ED.drag = { mode: 'place', p0: toPt(e), id: e.pointerId, moved: false }; return; }
+  if (!ED.sel) return;
+  const h = e.target.closest('[data-h]'), el = selEl();
+  if (!h && !(el && el.contains(e.target)) && !e.target.closest('#edH')) return;
+  e.preventDefault(); fullEl.setPointerCapture(e.pointerId);
+  ED.drag = { mode: h ? 'size' : 'move', h: h ? h.dataset.h : '', p0: toPt(e), b0: edBox().slice(0, 4), id: e.pointerId, moved: false, sx: e.clientX, sy: e.clientY };
+  $('edBar').hidden = true;
+});
+fullEl.addEventListener('pointermove', e => {
+  const D = ED.drag; if (!D || e.pointerId !== D.id) return;
+  if (pinch) { ED.drag = null; drawFull(false); edUI(); return; }
+  const p = toPt(e); if (Math.abs(e.clientX - (D.sx || 0)) + Math.abs(e.clientY - (D.sy || 0)) > 4 || D.mode === 'place') D.moved = true;
+  if (D.mode === 'place') { if (ED.place !== 'st') return; const g = $('edPrev'), a = D.p0, hor = Math.abs(p[0] - a[0]) >= Math.abs(p[1] - a[1]);
+    const b = hor ? [Math.min(a[0], p[0]), a[1] - SW / 2, Math.abs(p[0] - a[0]), SW] : [a[0] - SW / 2, Math.min(a[1], p[1]), SW, Math.abs(p[1] - a[1])];
+    D.nb = b; if (g) { g.setAttribute('x', b[0]); g.setAttribute('y', b[1]); g.setAttribute('width', b[2]); g.setAttribute('height', b[3]); } return; }
+  if (!D.moved) return;
+  const nb = dragBox(p), b0 = D.b0, el = selEl(), hh = $('edH'); D.nb = nb;
+  if (D.mode === 'move') { const t = 'translate(' + (nb[0] - b0[0]) + ' ' + (nb[1] - b0[1]) + ')'; if (el) el.setAttribute('transform', t); if (hh) hh.setAttribute('transform', t); }
+  else { const sx = nb[2] / b0[2], sy = nb[3] / b0[3]; if (el) el.setAttribute('transform', 'matrix(' + sx + ' 0 0 ' + sy + ' ' + (nb[0] - b0[0] * sx) + ' ' + (nb[1] - b0[1] * sy) + ')'); if (hh) hh.style.display = 'none'; }
+  $('edS').textContent = edName(ED.sel) + ' · ' + Math.round(nb[2]) + '×' + Math.round(nb[3]);
+});
+function edUp(e) {
+  const D = ED.drag; if (!D || e.pointerId !== D.id) return; ED.drag = null; ED.tapBlock = Date.now();
+  if (D.mode === 'place') { const kind = ED.place; ED.place = null; const p = D.p0;
+    if (kind === 'st') { let b = D.nb; if (!b || Math.max(b[2], b[3]) < 20) b = [p[0] - 75, p[1] - SW / 2, 150, SW];
+      edDo(() => { LD.st.push(b.map(Math.round)); ED.sel = { k: 's', i: LD.st.length - 1 }; }); return; }
+    const n = prompt(kind === 'bx' ? tr('Nombre del edificio u oficina (ej. Oficina 2)') : tr('Nombre de la zona (puede quedar vacío)'), ''); if (n == null) { drawFull(false); edUI(); return; }
+    const W = kind === 'bx' ? 90 : 140, H = kind === 'bx' ? 50 : 90;
+    edDo(() => { LD.bx.push({ b: [Math.round(p[0] - W / 2), Math.round(p[1] - H / 2), W, H], s: kind === 'bx' ? 'w' : 'd', t: n.trim().slice(0, 30) }); ED.sel = { k: 'b', i: LD.bx.length - 1 }; }); return; }
+  if (!D.moved || !D.nb) { drawFull(false); edUI(); return; }
+  const nb = D.nb.map(v => Math.round(v));
+  edDo(() => { const b = edBox(); for (let i = 0; i < 4; i++) b[i] = nb[i]; });
+}
+fullEl.addEventListener('touchstart', e => { // iPhone: que el dedo no mueva el mapa cuando arrastra algo
+  if (!ED.on || e.touches.length !== 1) return; const t = e.target, el = selEl();
+  if (ED.place || t.closest('#edH') || (el && el.contains(t))) e.preventDefault(); }, { passive: false });
+fullEl.addEventListener('pointerup', edUp); fullEl.addEventListener('pointercancel', e => { if (ED.drag && e.pointerId === ED.drag.id) { ED.drag = null; drawFull(false); edUI(); } });
+fullEl.addEventListener('scroll', () => { if (ED.on) edBarPos(); });
+/* barra flotante */
+$('tDel').onclick = () => { const s = ED.sel; if (!s || s.k === 'r') return; if (!confirm(tr('¿Borrar esto del mapa?'))) return; edDo(() => { (s.k === 'b' ? LD.bx : LD.st).splice(s.i, 1); ED.sel = null; }); };
+$('tRot').onclick = () => { if (ED.sel) edDo(() => { const b = edBox(), cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2; [b[2], b[3]] = [b[3], b[2]]; b[0] = Math.round(cx - b[2] / 2); b[1] = Math.round(cy - b[3] / 2);
   if (ED.sel.k === 'r') b[4] = { 'x+': 'y+', 'x-': 'y-', 'y+': 'x+', 'y-': 'x-' }[b[4]] || b[4]; }); };
-$('eFlip').onclick = () => { if (ED.sel && ED.sel.k === 'r') edDo(() => { const b = G[ED.sel.id]; b[4] = { 'x+': 'x-', 'x-': 'x+', 'y+': 'y-', 'y-': 'y+' }[b[4]] || b[4]; }); };
-$('eSR').onclick = () => { if (ED.sel && ED.sel.k === 'r') edDo(() => { const r = ED.sel.id; SR.has(r) ? SR.delete(r) : SR.add(r); }); };
-$('eDel').onclick = () => { if (ED.sel && ED.sel.k === 's') edDo(() => { LD.st.splice(ED.sel.i, 1); ED.sel = null; }); };
-$('eNew').onclick = () => edDo(() => { const box = $('full'), sc = box.scrollWidth / Y.W, cx = (box.scrollLeft + box.clientWidth / 2) / sc, cy = (box.scrollTop + box.clientHeight / 2) / sc;
-  LD.st.push([Math.round(cx - 75), Math.round(cy - SW / 2), 150, SW]); ED.sel = { k: 's', i: LD.st.length - 1 }; });
+$('tName').onclick = () => { const s = ED.sel; if (!s || s.k !== 'b') return; const n = prompt(tr('Nombre'), tr(LD.bx[s.i].t || '')); if (n == null) return; edDo(() => { LD.bx[s.i].t = n.trim().slice(0, 30); }); };
+$('tCol').onclick = () => { const s = ED.sel; if (!s || s.k !== 'b') return; edDo(() => { const x = LD.bx[s.i]; x.s = STY[(STY.indexOf(x.s) + 1) % STY.length]; }); };
+$('tFlip').onclick = () => { if (ED.sel && ED.sel.k === 'r') edDo(() => { const b = G[ED.sel.id]; b[4] = { 'x+': 'x-', 'x-': 'x+', 'y+': 'y-', 'y-': 'y+' }[b[4]] || b[4]; }); toast(tr('Posición 1') + ': ' + tr(DIRS[G[ED.sel.id][4]])); };
+$('tSR').onclick = () => { if (ED.sel && ED.sel.k === 'r') edDo(() => { const r = ED.sel.id; SR.has(r) ? SR.delete(r) : SR.add(r); }); };
+/* ajuste fino */
+const edMv = (dx, dy) => () => { if (ED.sel) edDo(() => { const b = edBox(); b[0] += dx; b[1] += dy; }); };
+$('pU').onclick = edMv(0, -1); $('pD').onclick = edMv(0, 1); $('pL').onclick = edMv(-1, 0); $('pR').onclick = edMv(1, 0);
+/* abajo y arriba */
 $('eUndo').onclick = () => { const t = ED.undo.pop(); if (!t) return; edLoad(t); ED.sel = null; edSave(); drawFull(false); edUI(); };
-$('eBtn').onclick = () => { if (GPS.watch != null) stopTrack(); ED.on = true; ED.sel = null; ED.undo = []; drawFull(false); edUI(); toast(tr('Los cambios se guardan solo en este celular.')); };
-$('eDone').onclick = () => { ED.on = false; ED.sel = null; drawFull(false); edUI(); };
+$('eAdd').onclick = () => { $('edAddM').hidden = false; };
+$('eMore').onclick = () => { $('eMag').querySelector('b').textContent = tr('Imán') + ': ' + tr(ED.mag ? 'sí' : 'no'); $('eFine').querySelector('b').textContent = tr('Ajuste fino') + ': ' + tr(ED.fine ? 'sí' : 'no'); $('edMoreM').hidden = false; };
+document.querySelectorAll('.sheet').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.hidden = true; }));
+[['aSt', 'st'], ['aBx', 'bx'], ['aZn', 'zn']].forEach(([id, k]) => $(id).onclick = () => { $('edAddM').hidden = true; ED.place = k; ED.sel = null; drawFull(false); edUI(); });
+$('eMag').onclick = () => { ED.mag = !ED.mag; $('edMoreM').hidden = true; toast(tr('Imán') + ': ' + tr(ED.mag ? 'sí' : 'no')); };
+$('eFine').onclick = () => { ED.fine = !ED.fine; $('edMoreM').hidden = true; edUI(); };
+$('eReset').onclick = () => { $('edMoreM').hidden = true; if (!confirm(tr('¿Volver al mapa original? Se borran tus cambios en este celular.'))) return; try { localStorage.removeItem('ymapEd'); } catch (e) {} location.reload(); };
+$('edHint').onclick = () => { ED.place = null; edUI(); };
+function edEnter() { if (GPS.watch != null) stopTrack(); const box = $('full'), sc = ppu(), c = [(box.scrollLeft + box.clientWidth / 2) / sc, (box.scrollTop + box.clientHeight / 2) / sc];
+  ED.on = true; ED.sel = null; ED.undo = []; ED.place = null; edUI(); zoom = Math.max(zoom, 2); drawFull(false); centerOn(c); edUI(); toast(tr('Los cambios se guardan solo en este celular.')); }
+function edExit() { ED.on = false; ED.sel = null; ED.place = null; ED.drag = null; ['edAddM', 'edMoreM'].forEach(i => $(i).hidden = true); edUI(); drawFull(false); }
+$('eBtn').onclick = edEnter;
+$('eDone').onclick = edExit;
 $('eCopy').onclick = async () => { const t = edSnap();
   try { await navigator.clipboard.writeText(t); toast(tr('Mapa copiado. Pégamelo en el chat para dejarlo fijo para todos.')); } catch (e) { prompt(tr('Copiar mapa'), t); } };
-$('eReset').onclick = () => { if (!confirm(tr('¿Volver al mapa original? Se borran tus cambios en este celular.'))) return; try { localStorage.removeItem('ymapEd'); } catch (e) {} location.reload(); };
-window.addEventListener('hashchange', () => { if (ED.on) { ED.on = false; ED.sel = null; edUI(); } });
+window.addEventListener('hashchange', () => { if (ED.on) edExit(); });
+window.addEventListener('resize', () => { if (ED.on) edBarPos(); });
 edUI();
 
 /* ---------- arranque ---------- */
