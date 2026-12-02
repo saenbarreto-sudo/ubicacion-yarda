@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '1.7.0';
+const VERSION = '1.7.1';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -170,9 +170,11 @@ function svgMap(o) {
   if (o.sel) { const b = o.sel, r = o.hr || 8, sw = r / 4, P = 3 * sw;
     s += '<g id="edH"><rect x="' + (b[0] - P) + '" y="' + (b[1] - P) + '" width="' + (b[2] + 2 * P) + '" height="' + (b[3] + 2 * P) + '" fill="#1D6FE8" fill-opacity="0.12" stroke="#1D6FE8" stroke-width="' + sw + '" stroke-dasharray="' + 3 * sw + ' ' + 2 * sw + '"/>';
     const xs = { w: b[0] - P, c: b[0] + b[2] / 2, e: b[0] + b[2] + P }, ys = { n: b[1] - P, c: b[1] + b[3] / 2, s: b[1] + b[3] + P };
-    const small = Math.min(b[2], b[3]) * (o.ppu || 1) < 44, hor = b[2] >= b[3];
+    const pu = o.ppu || 1, thinX = b[2] * pu < 44, thinY = b[3] * pu < 44, gap = r * 1.5; // en algo delgado las bolitas se separan para poder agarrarlas
+    if (thinX) { xs.w -= gap; xs.e += gap; } if (thinY) { ys.n -= gap; ys.s += gap; }
     for (const [k, hx, hy] of [['nw', 'w', 'n'], ['n', 'c', 'n'], ['ne', 'e', 'n'], ['e', 'e', 'c'], ['se', 'e', 's'], ['s', 'c', 's'], ['sw', 'w', 's'], ['w', 'w', 'c']]) {
-      if (small && (k.length === 2 || (hor ? (k === 'n' || k === 's') : (k === 'e' || k === 'w')))) continue; // en algo delgado solo las puntas
+      if ((thinX || thinY) && k.length === 2) continue;
+      s += '<circle data-h="' + k + '" cx="' + xs[hx] + '" cy="' + ys[hy] + '" r="' + r * 2 + '" fill="rgba(0,0,0,0.001)"/>';
       s += '<circle data-h="' + k + '" cx="' + xs[hx] + '" cy="' + ys[hy] + '" r="' + r + '" fill="#fff" stroke="#1D6FE8" stroke-width="' + sw * 1.4 + '"/>'; }
     s += '</g>'; }
   return s + '</svg>';
