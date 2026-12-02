@@ -1,0 +1,322 @@
+/* Ubicación en la Yarda */
+(function () {
+'use strict';
+const VERSION = '1.0.0';
+const Y = window.YARD, $ = id => document.getElementById(id);
+const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
+const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
+const NAVY = '#0F2A44', YEL = '#FFC727';
+
+/* ---------- idioma ---------- */
+const EN = {
+  'Volver': 'Back', '¿Dónde está el carro?': 'Where is the car?', '1. Escribe la ubicación': '1. Type the location',
+  'Ejemplo:': 'Example:', '(está en la hoja del carro)': "(it's on the car's sheet)", 'BUSCAR': 'SEARCH',
+  'Escanear con la cámara': 'Scan with the camera', '2. O toca un área': '2. Or tap an area', 'Ver mapa de toda la yarda': 'See the whole yard map',
+  'El carro está en': 'The car is at', 'ÁREA': 'AREA', 'FILA': 'ROW', 'POSICIÓN': 'POSITION', 'FONDO': 'DEPTH',
+  'Así se ve en la yarda': 'This is where it is in the yard', 'VER MAPA GRANDE': 'SEE BIG MAP', 'Buscar otro carro': 'Find another car',
+  'No encontramos': "We couldn't find", 'Revisa el código. Siempre tiene 3 partes:': 'Check the code. It always has 3 parts:',
+  'Fila': 'Row', 'Posición': 'Position', 'Fondo': 'Depth', '¿Quisiste decir…?': 'Did you mean…?', 'ESCRIBIR DE NUEVO': 'TYPE AGAIN',
+  'Buscar en el mapa': 'Look on the map', 'Centrar': 'Center', 'Toca una fila para verla en el mapa.': 'Tap a row to see it on the map.',
+  'Cerrar': 'Close', 'PRIVADO': 'PRIVATE', 'Área': 'Area', 'filas': 'rows', 'lugares': 'spots', 'posiciones': 'positions',
+  'de fondo': 'deep', 'de': 'of', 'en la fila': 'in the row', 'Bahías': 'Bays', 'Over Flow': 'Over Flow',
+  'Un solo carro en esa posición': 'Only one car in that position', 'el más atrás (lejos del pasillo)': 'the furthest back (away from the aisle)',
+  'el más cerca del pasillo': 'the closest to the aisle', 'en el medio': 'in the middle', 'Falta el fondo': 'Depth missing',
+  'El punto amarillo es el carro': 'The yellow dot is the car', 'La fila amarilla es la que buscas': 'The row with the yellow border is the one you want',
+  'Escribe un código': 'Type a code', 'Ese código no tiene el formato de la yarda.': "That code isn't in the yard format.",
+  'La fila': 'Row', 'no existe.': "doesn't exist.", 'solo tiene': 'only has', 'En': 'At', 'solo hay fondo': 'there is only depth',
+  'Parqueadero PRIVADO, afuera de la yarda.': 'PRIVATE car park, outside the yard.', 'Zona Over Flow.': 'Over Flow zone.',
+  'Puesto con cargador AC.': 'Spot with an AC charger.', 'Puesto con cargador DC (por confirmar).': 'Spot with a DC charger (to be confirmed).',
+  'Carros almacenados (sin cargador).': 'Stored cars (no charger).', 'Junto a la washing station.': 'Next to the washing station.',
+  'Fila pegada a la Dispatch Office.': 'Row next to the Dispatch Office.', 'Fila al lado de la entrada de la yarda.': 'Row next to the yard entrance.',
+  'En el plano aparece como C02 y C03.': 'On the plan it shows as C02 and C03.', 'El lugar en el mapa es aproximado.': 'The spot on the map is approximate.',
+  'Abriendo cámara…': 'Opening camera…', 'Apunta al código QR o de barras': 'Point at the QR code or barcode',
+  'No se pudo abrir la cámara. Revisa el permiso en Ajustes > Safari > Cámara.': "Couldn't open the camera. Check Settings > Safari > Camera.",
+  'No encontré un código de ubicación en:': "I didn't find a location code in:", 'Mapa de la yarda': 'Yard map',
+  'Toca una fila para ver su nombre.': 'Tap a row to see its name.', 'Entrada': 'Entrance', 'Oficina': 'Office',
+  'Áreas': 'Areas', 'Separación (no se pasa)': "Divider (can't cross)", 'Ver la fila': 'See the row',
+  'y': 'and', 'Ubicación en la Yarda': 'Yard Locator', 'No encontrado': 'Not found', 'carros de fondo': 'cars deep', 'carro de fondo': 'car deep'
+};
+let lang = 'es';
+try { lang = localStorage.getItem('yl') || ((navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en'); } catch (e) {}
+const tr = s => lang === 'en' && EN[s] !== undefined ? EN[s] : s;
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(n => { n.textContent = tr(n.dataset.t); });
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  $('back').setAttribute('aria-label', tr('Volver'));
+  route();
+}
+document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem('yl', lang); } catch (e) {} applyLang(); });
+
+/* ---------- utilidades ---------- */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const p2 = n => String(n).padStart(2, '0');
+const codeOf = (r, p, f) => r + '-' + p2(p) + (f ? '-' + p2(f) : '');
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2600); }
+const ROWS = Y.rows;
+const nPos = r => ROWS[r].m.length;
+const topBit = m => { let k = 0; while (m >> k) k++; return k; };
+const fondoMax = r => Math.max(...ROWS[r].m.map(topBit));
+const has = (r, p, f) => !!(ROWS[r] && ROWS[r].m[p - 1] && (ROWS[r].m[p - 1] >> (f - 1)) & 1);
+const fondos = (r, p) => { const m = ROWS[r].m[p - 1] || 0, a = []; for (let k = 0; k < 32; k++) if ((m >> k) & 1) a.push(k + 1); return a; };
+const ALL = []; for (const r in ROWS) ROWS[r].m.forEach((m, i) => { for (let k = 0; k < 32; k++) if ((m >> k) & 1) ALL.push(codeOf(r, i + 1, k + 1)); });
+
+/* ---------- leer el código ---------- */
+function parse(raw) {
+  const s = String(raw || '').toUpperCase().replace(/[‐-―−_.,/\\]/g, '-').replace(/\s+/g, ' ').trim();
+  if (!s) return null;
+  let m = s.match(/^([A-G])\s*-?\s*0*(\d{1,2})(?:\s*[- ]\s*0*(\d{1,3})(?:\s*[- ]\s*0*(\d{1,3}))?)?$/);
+  if (!m) { const c = s.replace(/[^A-Z0-9]/g, ''); const k = c.match(/^([A-G])(\d{2})(\d{2})?(\d{2})?$/); if (k) m = [c, k[1], k[2], k[3], k[4]]; }
+  if (!m) return { bad: true, raw: s };
+  return { row: m[1] + p2(+m[2]), pos: m[3] ? +m[3] : 0, fon: m[4] ? +m[4] : 0, raw: s };
+}
+function findIn(text) {
+  const s = String(text || '').toUpperCase();
+  const m = s.match(/([A-G])\s*0?(\d{1,2})\s*[-\s]\s*0*(\d{1,3})\s*[-\s]\s*0*(\d{1,3})/) || s.match(/\b([A-G])(\d{2})(\d{2})(\d{2})\b/);
+  return m ? codeOf(m[1] + p2(+m[2]), +m[3], +m[4]) : '';
+}
+function lev(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function suggest(q) {
+  const k = q.raw.replace(/[^A-Z0-9]/g, ''), key = q.row ? codeOf(q.row, q.pos || 1, q.fon || 1).replace(/-/g, '') : k;
+  return ALL.map(c => { const cc = c.replace(/-/g, ''); let sc = Math.min(lev(key, cc), lev(k, cc)) * 10;
+    if (q.row && c.startsWith(q.row)) sc -= 5; if (q.row && q.pos && c.startsWith(codeOf(q.row, q.pos) + '-')) sc -= 4;
+    if (q.row && q.pos && ROWS[q.row] && c.startsWith(q.row)) sc += Math.min(9, Math.abs(+c.slice(4, 6) - q.pos)) * 0.3;
+    return [sc, c]; }).sort((a, b) => a[0] - b[0]).slice(0, 3).map(x => x[1]);
+}
+
+/* ---------- mapa (SVG) ---------- */
+const G = Y.geo, LD = Y.land;
+function dotXY(r, p) {
+  const g = G[r]; if (!g) return null;
+  const [x, y, w, h, d] = g, N = nPos(r), t = p ? (p - 0.5) / N : 0.5;
+  if (d === 'x+') return [x + t * w, y + h / 2];
+  if (d === 'x-') return [x + w - t * w, y + h / 2];
+  if (d === 'y+') return [x + w / 2, y + t * h];
+  if (d === 'y-') return [x + w / 2, y + h - t * h];
+  return [x + w / 2, y + h / 2];
+}
+const areaOf = r => ROWS[r] ? ROWS[r].a : (r === 'C03' ? 'C' : r[0]);
+function svgMap(o) {
+  o = o || {}; const hl = o.hl || '', hlSet = new Set(hl ? [hl] : []); if (hl === 'C02') hlSet.add('C03');
+  const lab = o.labels !== false, fs = o.fs || 15;
+  const vb = o.vb || [0, 0, Y.W, Y.H];
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb.join(' ') + '"' + (o.w ? ' width="' + o.w + '" height="' + Math.round(o.w * vb[3] / vb[2]) + '"' : '') + ' role="img" aria-label="' + esc(o.aria || tr('Mapa de la yarda')) + '">';
+  s += '<rect x="0" y="0" width="' + Y.W + '" height="' + Y.H + '" fill="#C9D1D9"/>';
+  // parqueadero privado
+  const pv = LD.priv; s += '<rect x="' + pv[0] + '" y="' + pv[1] + '" width="' + pv[2] + '" height="' + pv[3] + '" rx="6" fill="none" stroke="' + NAVY + '" stroke-width="3" stroke-dasharray="8 5"/>';
+  for (const r in G) {
+    const [x, y, w, h] = G[r], a = areaOf(r), of = ROWS[r] && ROWS[r].t === 'O', on = hlSet.has(r), dim = hl && !on;
+    const fill = of ? '#EEF1F4' : AC[a] || '#888';
+    s += '<g data-row="' + (r === 'C03' ? 'C02' : r) + '" style="cursor:pointer"' + (dim ? ' opacity="0.45"' : '') + '>';
+    s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="3" fill="' + fill + '"' + (of ? ' stroke="#6B7C8D" stroke-width="1.5" stroke-dasharray="5 3"' : '') + '/>';
+    if (lab) { const vert = h > w * 1.6, txt = r === 'G09' ? 'G09 PRIVADO' : r, col = of ? '#4A5A6A' : ink(a), f = Math.min(fs, (vert ? w : h) * 0.8);
+      if (f >= 7) s += '<text x="' + (x + w / 2) + '" y="' + (y + h / 2) + '" font-size="' + f + '" font-weight="800" fill="' + col + '" text-anchor="middle" dominant-baseline="central"' + (vert ? ' transform="rotate(-90 ' + (x + w / 2) + ' ' + (y + h / 2) + ')"' : '') + ' font-family="system-ui,sans-serif">' + esc(txt) + '</text>'; }
+    s += '</g>';
+  }
+  for (const b of LD.sep) s += '<rect x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '" fill="#E03131"/>';
+  const box = (b, fill, txt, col, f) => '<rect x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '" rx="4" fill="' + fill + '" stroke="' + NAVY + '" stroke-width="2"/>' + (lab ? '<text x="' + (b[0] + b[2] / 2) + '" y="' + (b[1] + b[3] / 2) + '" font-size="' + f + '" font-weight="800" fill="' + col + '" text-anchor="middle" dominant-baseline="central" font-family="system-ui,sans-serif">' + esc(txt) + '</text>' : '');
+  s += '<rect x="' + LD.ac[0] + '" y="' + LD.ac[1] + '" width="' + LD.ac[2] + '" height="' + LD.ac[3] + '" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>';
+  s += '<rect x="' + LD.dc[0] + '" y="' + LD.dc[1] + '" width="' + LD.dc[2] + '" height="' + LD.dc[3] + '" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>';
+  s += box(LD.wash, '#BFE3F2', 'Washing', NAVY, 10);
+  s += box(LD.dispatch, NAVY, 'Dispatch', '#fff', 11);
+  s += box(LD.common, '#fff', tr('Oficina'), NAVY, 11);
+  s += box(LD.entry, YEL, tr('Entrada'), NAVY, 9);
+  if (o.dot) { const [cx, cy] = o.dot, R = o.dotR || 12;
+    s += '<circle class="pulse" cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="' + YEL + '" stroke-width="5"/>';
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="' + YEL + '" stroke="' + NAVY + '" stroke-width="4"/>'; }
+  if (hl && G[hl] && lab) { const [x, y, w, h] = G[hl], ty = y > 40 ? y - 30 : y + h + 8, tw = hl.length * 14 + 20;
+    s += '<rect x="' + (x + w / 2 - tw / 2) + '" y="' + ty + '" width="' + tw + '" height="24" rx="6" fill="' + NAVY + '"/><text x="' + (x + w / 2) + '" y="' + (ty + 12) + '" font-size="17" font-weight="900" fill="' + YEL + '" text-anchor="middle" dominant-baseline="central" font-family="system-ui,sans-serif">' + hl + '</text>'; }
+  if (hl && G[hl]) { const [x, y, w, h] = G[hl]; s += '<rect x="' + (x - 3) + '" y="' + (y - 3) + '" width="' + (w + 6) + '" height="' + (h + 6) + '" rx="5" fill="none" stroke="' + YEL + '" stroke-width="5"/><rect x="' + (x - 7) + '" y="' + (y - 7) + '" width="' + (w + 14) + '" height="' + (h + 14) + '" rx="7" fill="none" stroke="' + NAVY + '" stroke-width="3"/>'; }
+  return s + '</svg>';
+}
+function cropFor(r, pt) {
+  const g = G[r]; if (!g) return [0, 0, Y.W, Y.H];
+  const [x, y, w, h] = g, cx = pt ? pt[0] : x + w / 2, cy = pt ? pt[1] : y + h / 2;
+  let W = Math.max(440, Math.min(w + 160, 700)), H = W * 0.78;
+  if (h + 120 > H) { H = Math.min(h + 120, 700); W = Math.max(W, H / 0.78); }
+  let vx = Math.max(0, Math.min(Y.W - W, cx - W / 2)), vy = Math.max(0, Math.min(Y.H - H, cy - H / 2));
+  return [Math.round(vx), Math.round(vy), Math.round(Math.min(W, Y.W)), Math.round(Math.min(H, Y.H))];
+}
+
+/* ---------- pantallas ---------- */
+const SCR = ['home', 'res', 'nf', 'map', 'area'];
+function show(id, title) {
+  SCR.forEach(s => $('s-' + s).hidden = s !== id);
+  $('back').hidden = id === 'home'; $('ttl').textContent = title || tr('Ubicación en la Yarda');
+  window.scrollTo(0, 0);
+}
+function go(h) { if (location.hash === h) route(); else location.hash = h; }
+$('back').onclick = () => { let nav = false; try { nav = !!sessionStorage.getItem('yNav'); } catch (e) {} if (history.length > 1 && nav) history.back(); else go('#/'); };
+window.addEventListener('hashchange', () => { try { sessionStorage.setItem('yNav', '1'); } catch (e) {} route(); });
+
+function home() {
+  show('home');
+  $('areas').innerHTML = ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map(a => '<button style="background:' + AC[a] + ';color:' + ink(a) + '" data-area="' + a + '" aria-label="' + esc(tr('Área') + ' ' + a) + '">' + a + '</button>').join('')
+    + '<button class="priv" style="background:' + AC.Privado + '" data-area="Privado">' + esc(tr('PRIVADO')) + '<small>G09</small></button>';
+}
+function notes(r, p) {
+  const out = [];
+  if (r === 'G09') out.push(['red', tr('Parqueadero PRIVADO, afuera de la yarda.')]);
+  if (ROWS[r].t === 'O') out.push(['', tr('Zona Over Flow.')]);
+  if (r === 'A17' && p >= 4 && p <= 13) out.push(['', tr('Puesto con cargador AC.')]);
+  if (r === 'A04' && p >= 7 && p <= 20) out.push(['', tr('Puesto con cargador DC (por confirmar).')]);
+  if (r === 'A04' && p >= 21) out.push(['', tr('Carros almacenados (sin cargador).')]);
+  if (r === 'A03' && p >= 14) out.push(['', tr('Junto a la washing station.')]);
+  if (r === 'A01') out.push(['', tr('Fila pegada a la Dispatch Office.')]);
+  if (r === 'A13') out.push(['', tr('Fila al lado de la entrada de la yarda.')]);
+  if (r === 'C02') out.push(['', tr('En el plano aparece como C02 y C03.')]);
+  if (G[r] && G[r][5]) out.push(['', tr('El lugar en el mapa es aproximado.')]);
+  const ico = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0F2A44" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>';
+  return out.map(n => '<div class="warn ' + n[0] + '">' + ico + '<span>' + esc(n[1]) + '</span></div>').join('');
+}
+function result(q) {
+  const r = q.row, p = q.pos, f = q.fon, a = ROWS[r].a, N = nPos(r);
+  show('res', codeOf(r, p, f));
+  $('rCode').textContent = codeOf(r, p, f);
+  $('tA').style.background = AC[a]; $('tA').style.color = ink(a);
+  $('vA').textContent = a === 'Privado' ? 'G09' : a; $('sA').textContent = a === 'Privado' ? tr('PRIVADO') : (ROWS[r].t === 'O' ? tr('Over Flow') : tr('Bahías'));
+  $('vF').textContent = r; $('sF').textContent = N + ' ' + tr('posiciones');
+  $('vP').textContent = p; $('sP').textContent = tr('de') + ' ' + N + ' ' + tr('en la fila');
+  if (f) { const fs = fondos(r, p), nf = fs[fs.length - 1];
+    $('vD').textContent = f;
+    $('sD').textContent = nf === 1 ? tr('Un solo carro en esa posición') : tr('de') + ' ' + nf + ' · ' + (f === 1 ? tr('el más atrás (lejos del pasillo)') : f === nf ? tr('el más cerca del pasillo') : tr('en el medio'));
+  } else { $('vD').textContent = '—'; $('sD').textContent = tr('Falta el fondo'); }
+  $('rWarn').innerHTML = notes(r, p);
+  const pt = dotXY(r, p), vb = cropFor(r, pt);
+  $('mini').innerHTML = svgMap({ hl: r, dot: pt, vb, fs: 16, dotR: 11, aria: tr('El punto amarillo es el carro') + ': ' + codeOf(r, p, f) });
+  $('miniCap').textContent = tr('El punto amarillo es el carro');
+  $('bigMap').onclick = () => go('#/map/' + codeOf(r, p, f));
+}
+function notFound(q) {
+  show('nf', tr('No encontrado')); $('nCode').textContent = q.raw;
+  let why;
+  if (q.bad || !q.row) why = tr('Ese código no tiene el formato de la yarda.');
+  else if (!ROWS[q.row]) why = tr('La fila') + ' ' + q.row + ' ' + tr('no existe.');
+  else if (q.pos > nPos(q.row) || q.pos < 1) why = tr('La fila') + ' ' + q.row + ' ' + tr('solo tiene') + ' ' + nPos(q.row) + ' ' + tr('posiciones') + '.';
+  else why = tr('En') + ' ' + codeOf(q.row, q.pos) + ' ' + tr('solo hay fondo') + ' ' + fondos(q.row, q.pos).join(', ').replace(/, (\d+)$/, ' ' + tr('y') + ' $1') + '.';
+  $('nWhy').innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C93B3B" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><span>' + esc(why) + '</span>';
+  const sg = suggest(q);
+  $('nSugW').hidden = !sg.length;
+  $('nSug').innerHTML = sg.map(c => '<button data-go="' + c + '">' + c + '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>').join('');
+  $('nMap').onclick = () => go('#/map' + (q.row && ROWS[q.row] ? '/' + q.row : ''));
+}
+let zoom = 1, mapTarget = null;
+function mapScreen(arg) {
+  let r = '', pt = null, title = tr('Mapa de la yarda');
+  if (arg) { const q = parse(arg); if (q && !q.bad && ROWS[q.row]) { r = q.row; if (q.pos && q.pos <= nPos(r)) pt = dotXY(r, q.pos); title = q.pos ? codeOf(r, q.pos, q.fon) : r; } }
+  show('map', title);
+  mapTarget = { r, pt: pt || (r ? dotXY(r, 0) : null), dot: !!pt };
+  $('mapHead').textContent = r ? (tr('Fila') + ' ' + r + ' · ' + nPos(r) + ' ' + tr('posiciones') + ' · ' + fondoMax(r) + ' ' + tr(fondoMax(r) === 1 ? 'carro de fondo' : 'carros de fondo')) : tr('Toca una fila para ver su nombre.');
+  zoom = r ? 2.2 : 1; drawFull(true);
+  $('legend').innerHTML = ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map(a => '<span><i style="background:' + AC[a] + '"></i>' + a + '</span>').join('') + '<span><i style="background:' + AC.Privado + '"></i>G09</span><span><i style="background:#E03131;height:5px"></i>' + esc(tr('Separación (no se pasa)')) + '</span>';
+}
+function drawFull(center) {
+  const box = $('full'), w = Math.round(box.clientWidth * zoom);
+  box.innerHTML = svgMap({ hl: mapTarget.r, dot: mapTarget.dot ? mapTarget.pt : null, w, fs: 15, dotR: 12 });
+  if (center) centerMap();
+}
+function centerMap() {
+  const box = $('full'), sc = box.scrollWidth / Y.W;
+  const p = mapTarget && mapTarget.pt ? mapTarget.pt : [Y.W / 2, Y.H / 2];
+  box.scrollLeft = p[0] * sc - box.clientWidth / 2; box.scrollTop = p[1] * sc - box.clientHeight / 2;
+}
+function setZoom(z) {
+  const box = $('full'), sc0 = box.scrollWidth / Y.W, cx = (box.scrollLeft + box.clientWidth / 2) / sc0, cy = (box.scrollTop + box.clientHeight / 2) / sc0;
+  zoom = Math.max(1, Math.min(6, z)); drawFull(false);
+  const sc = box.scrollWidth / Y.W; box.scrollLeft = cx * sc - box.clientWidth / 2; box.scrollTop = cy * sc - box.clientHeight / 2;
+}
+$('zIn').onclick = () => setZoom(zoom * 1.5);
+$('zOut').onclick = () => setZoom(zoom / 1.5);
+$('zC').onclick = () => { if (!mapTarget.r) zoom = 1; drawFull(false); centerMap(); };
+$('full').addEventListener('click', e => { const g = e.target.closest('[data-row]'); if (g) go('#/map/' + g.dataset.row); });
+$('mini').addEventListener('click', () => $('bigMap').click());
+function areaScreen(a) {
+  const rs = Object.keys(ROWS).filter(r => ROWS[r].a === a);
+  if (!rs.length) return go('#/');
+  const tot = rs.reduce((n, r) => n + ROWS[r].m.reduce((k, m) => k + m.toString(2).split('1').length - 1, 0), 0);
+  show('area', a === 'Privado' ? 'G09 · ' + tr('PRIVADO') : tr('Área') + ' ' + a);
+  $('aT').textContent = a === 'Privado' ? 'G09 · ' + tr('PRIVADO') : tr('Área') + ' ' + a; $('aT').style.color = a === 'D' ? NAVY : AC[a];
+  $('aS').textContent = rs.length + ' ' + tr('filas') + ' · ' + tot + ' ' + tr('lugares') + (a === 'Privado' ? ' · ' + tr('Parqueadero PRIVADO, afuera de la yarda.') : '');
+  $('aList').innerHTML = rs.map(r => { const fm = fondoMax(r);
+    return '<button data-go="#/map/' + r + '" style="border-left:14px solid ' + AC[a] + '"><span class="n">' + r + '</span><span class="d">' + nPos(r) + ' ' + esc(tr('posiciones')) + '<br>' + fm + ' ' + esc(tr(fm === 1 ? 'carro de fondo' : 'carros de fondo')) + '</span>' + (ROWS[r].t === 'O' ? '<span class="tag">OVER FLOW</span>' : '') + '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'; }).join('');
+}
+function route() {
+  const h = decodeURIComponent(location.hash || '#/'), part = h.replace(/^#\/?/, '').split('/');
+  if (part[0] === 'c' && part[1]) {
+    const q = parse(part[1]);
+    if (q && !q.bad && ROWS[q.row] && !q.pos) return mapScreen(q.row);
+    if (q && !q.bad && ROWS[q.row] && q.pos >= 1 && q.pos <= nPos(q.row) && (!q.fon || has(q.row, q.pos, q.fon))) return result(q);
+    return notFound(q || { bad: true, raw: part[1] });
+  }
+  if (part[0] === 'map') return mapScreen(part[1] || '');
+  if (part[0] === 'area' && part[1]) return areaScreen(part[1]);
+  home();
+}
+function search(v) {
+  const q = parse(v);
+  if (!q) { toast(tr('Escribe un código')); $('code').focus(); return; }
+  go('#/c/' + encodeURIComponent(q.bad ? q.raw : (q.pos ? codeOf(q.row, q.pos, q.fon) : q.row)));
+}
+$('f').onsubmit = e => { e.preventDefault(); $('code').blur(); search($('code').value); };
+document.body.addEventListener('click', e => {
+  const b = e.target.closest('[data-area],[data-go]'); if (!b) return;
+  if (b.dataset.area) go('#/area/' + b.dataset.area);
+  else { const g = b.dataset.go; go(g.startsWith('#') ? g : '#/c/' + g); }
+});
+$('seeMap').onclick = () => go('#/map');
+$('again').onclick = () => { $('code').value = ''; go('#/'); setTimeout(() => $('code').focus(), 50); };
+$('retry').onclick = () => { go('#/'); setTimeout(() => { $('code').focus(); $('code').select(); }, 50); };
+window.addEventListener('resize', () => { if (!$('s-map').hidden) drawFull(true); });
+
+/* ---------- escáner ---------- */
+let scan = null, lastAt = 0;
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src)); document.head.appendChild(s); }); }
+const CAMV = { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 }, advanced: [{ focusMode: 'continuous' }] };
+function onCode(text) {
+  const now = Date.now(); if (now - lastAt < 1200) return; lastAt = now;
+  const c = findIn(text);
+  if (!c) { $('camS').textContent = tr('No encontré un código de ubicación en:') + ' ' + String(text).slice(0, 40); return; }
+  try { navigator.vibrate && navigator.vibrate(80); } catch (e) {}
+  stopScan(); $('cam').hidden = true; $('code').value = c; search(c);
+}
+async function startScan() {
+  const v = $('camv'); $('camS').textContent = tr('Abriendo cámara…'); $('cam').hidden = false;
+  try {
+    if ('BarcodeDetector' in window) {
+      const fm = await window.BarcodeDetector.getSupportedFormats().catch(() => []);
+      const want = ['qr_code', 'code_128', 'code_39', 'data_matrix', 'pdf417'].filter(f => fm.includes(f));
+      if (want.length) {
+        const det = new window.BarcodeDetector({ formats: want });
+        const st = await navigator.mediaDevices.getUserMedia({ video: CAMV, audio: false });
+        v.srcObject = st; await v.play(); $('camS').textContent = tr('Apunta al código QR o de barras');
+        let alive = true; scan = { stop: () => { alive = false; st.getTracks().forEach(t => t.stop()); v.srcObject = null; } };
+        const loop = async () => { if (!alive) return; try { const r = await det.detect(v); if (r && r[0]) onCode(r[0].rawValue); } catch (e) {} setTimeout(loop, 200); };
+        loop(); return;
+      }
+    }
+    if (!window.ZXing) await loadScript('https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js');
+    const Z = window.ZXing, hints = new Map();
+    hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.QR_CODE, Z.BarcodeFormat.CODE_128, Z.BarcodeFormat.CODE_39, Z.BarcodeFormat.DATA_MATRIX, Z.BarcodeFormat.PDF_417]);
+    hints.set(Z.DecodeHintType.TRY_HARDER, true);
+    const reader = new Z.BrowserMultiFormatReader(hints, 300);
+    scan = { stop: () => { try { reader.reset(); } catch (e) {} } };
+    const cb = r => { if (r) onCode(r.getText ? r.getText() : r.text); };
+    if (reader.decodeFromConstraints) await reader.decodeFromConstraints({ video: CAMV }, v, cb); else await reader.decodeFromVideoDevice(undefined, v, cb);
+    $('camS').textContent = tr('Apunta al código QR o de barras');
+  } catch (e) { $('camS').textContent = tr('No se pudo abrir la cámara. Revisa el permiso en Ajustes > Safari > Cámara.'); }
+}
+function stopScan() { if (scan) { try { scan.stop(); } catch (e) {} scan = null; } }
+$('scan').onclick = startScan;
+$('camC').onclick = () => { stopScan(); $('cam').hidden = true; };
+document.addEventListener('visibilitychange', () => { if (document.hidden) { stopScan(); $('cam').hidden = true; } });
+
+/* ---------- arranque ---------- */
+$('ver').textContent = 'v' + VERSION + ' · ' + ALL.length + ' ' + tr('lugares');
+applyLang();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();

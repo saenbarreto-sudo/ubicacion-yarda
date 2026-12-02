@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ubicación en la Yarda</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0F2A44">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Yarda">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--navy:#0F2A44;--navy2:#1B3B5C;--y:#FFC727;--bg:#F2F4F7;--ink:#0F2A44;--mut:#3E5368;--line:#C9D1D9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.35 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:10;background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px;min-height:64px}
+header h1{flex:1;margin:0;font-size:20px;font-weight:800;line-height:1.15}
+.back{display:flex;align-items:center;gap:6px;min-height:58px;padding:0 16px 0 10px;border:0;border-radius:14px;background:var(--y);color:var(--navy);font-weight:800;font-size:19px}
+.back svg{flex:none}.back[hidden]{display:none}
+.lang{display:flex;border:2px solid #fff;border-radius:12px;overflow:hidden;flex:none}
+.lang button{min-width:52px;min-height:46px;border:0;background:transparent;color:#fff;font-weight:800;font-size:17px}
+.lang button[aria-pressed=true]{background:#fff;color:var(--navy)}
+main{max-width:640px;margin:0 auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 28px)}
+.scr[hidden]{display:none}
+h2{font-size:30px;line-height:1.1;margin:6px 0 14px;font-weight:800}
+.step{font-size:21px;font-weight:800;margin:18px 0 8px}
+.hint{color:var(--mut);font-size:17px;margin:4px 0 10px}
+.hint b{color:var(--navy);font-family:ui-monospace,Menlo,monospace}
+#code{width:100%;height:76px;border:3px solid var(--navy);border-radius:16px;padding:0 16px;font:800 36px ui-monospace,Menlo,monospace;letter-spacing:2px;color:var(--navy);background:#fff;text-transform:uppercase}
+#code:focus{outline:4px solid var(--y);outline-offset:2px}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:66px;border-radius:16px;border:3px solid var(--navy);font-weight:800;font-size:22px;margin-top:12px;padding:8px 14px;text-align:center}
+.big.y{background:var(--y);color:var(--navy)}
+.big.n{background:var(--navy);color:#fff}
+.big.w{background:#fff;color:var(--navy)}
+.areas{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.areas button{min-height:74px;border:0;border-radius:16px;font-size:32px;font-weight:800;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.areas button small{font-size:13px;font-weight:700;margin-top:4px}
+.areas .priv{grid-column:span 2}
+.code{font:800 40px ui-monospace,Menlo,monospace;letter-spacing:1px;margin:4px 0 12px;word-break:break-all}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#fff;border:3px solid var(--navy);border-radius:16px;padding:10px 12px;min-height:118px;display:flex;flex-direction:column}
+.tile .k{font-size:15px;font-weight:800;letter-spacing:.5px;color:var(--mut)}
+.tile .v{font-size:48px;font-weight:900;line-height:1.05}
+.tile .s{font-size:16px;color:var(--mut);font-weight:600}
+.tile.area{color:#fff;border-color:transparent}.tile.area .k,.tile.area .s{color:inherit;opacity:.92}
+.warn{display:flex;gap:10px;align-items:flex-start;background:#FFF4D1;border:3px solid var(--y);border-radius:14px;padding:12px;margin:12px 0 0;font-size:18px;font-weight:600}
+.warn.red{background:#FDE7E7;border-color:#C93B3B}
+.warn svg{flex:none;margin-top:2px}
+.mapbox{position:relative;background:#C9D1D9;border:3px solid var(--navy);border-radius:16px;overflow:hidden;margin-top:14px}
+.mapbox svg{display:block;width:100%;height:auto}
+.cap{font-size:16px;color:var(--mut);margin:6px 2px 0;font-weight:600}
+.dotkey{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--y);border:3px solid var(--navy);vertical-align:-2px;margin-right:4px}
+#full{position:relative;height:calc(100dvh - 64px - env(safe-area-inset-top) - 150px);min-height:340px;overflow:auto;background:#C9D1D9;border:3px solid var(--navy);border-radius:16px;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+#full svg{display:block}
+.zoom{display:flex;gap:10px;margin-top:10px}
+.zoom button{flex:1;min-height:60px;border-radius:14px;border:3px solid var(--navy);background:#fff;font-size:28px;font-weight:900;color:var(--navy)}
+.zoom button.c{flex:2;font-size:18px;background:var(--y)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px;font-size:15px;font-weight:700}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:18px;height:18px;border-radius:4px;display:inline-block}
+.parts{display:flex;gap:8px;margin:12px 0}
+.parts div{flex:1;background:#fff;border:3px solid var(--navy);border-radius:14px;padding:8px;text-align:center}
+.parts b{display:block;font:800 26px ui-monospace,Menlo,monospace}.parts span{font-size:14px;font-weight:700;color:var(--mut)}
+.sug{display:flex;flex-direction:column;gap:10px}
+.sug button{display:flex;align-items:center;justify-content:space-between;min-height:66px;padding:0 18px;border-radius:16px;border:3px solid var(--navy);background:#fff;font:800 28px ui-monospace,Menlo,monospace;color:var(--navy)}
+.rowlist{display:flex;flex-direction:column;gap:10px}
+.rowlist button{display:flex;align-items:center;gap:14px;min-height:72px;padding:8px 14px;border-radius:16px;border:3px solid var(--navy);background:#fff;text-align:left}
+.rowlist .n{font:900 30px ui-monospace,Menlo,monospace;min-width:84px}
+.rowlist .d{flex:1;font-size:17px;font-weight:600;color:var(--mut)}
+.rowlist .tag{font-size:13px;font-weight:800;background:var(--navy);color:#fff;border-radius:8px;padding:3px 8px}
+#cam{position:fixed;inset:0;z-index:50;background:rgba(15,42,68,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:14px;color:#fff}
+#cam[hidden]{display:none}
+#camv{width:100%;max-width:520px;max-height:60vh;border-radius:16px;background:#000;object-fit:cover}
+#camS{font-size:19px;font-weight:700;text-align:center;min-height:2.6em}
+#cam .big{max-width:520px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.foot{margin-top:26px;text-align:center;color:var(--mut);font-size:14px}
+@keyframes pulse{0%{r:16;opacity:.9}100%{r:44;opacity:0}}
+.pulse{animation:pulse 1.6s ease-out infinite}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none;opacity:0}}
+</style>
+</head>
+<body>
+<header>
+  <button class="back" id="back" hidden aria-label="Volver"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span data-t="Volver">Volver</span></button>
+  <h1 id="ttl">Ubicación en la Yarda</h1>
+  <div class="lang" role="group" aria-label="Idioma / Language"><button data-lang="es" aria-pressed="true">ES</button><button data-lang="en" aria-pressed="false">EN</button></div>
+</header>
+<main>
+<!-- CLAVE -->
+<section id="lock" hidden>
+  <h2>Clave · Password</h2>
+  <p class="hint" style="font-size:18px">Escribe la clave para abrir el mapa. El celular la recuerda.<br>Type the password to open the map. This phone will remember it.</p>
+  <form id="lf" autocomplete="off">
+    <input id="lpw" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Clave / Password" style="width:100%;height:70px;border:3px solid var(--navy);border-radius:16px;padding:0 16px;font:700 26px system-ui;color:var(--navy);background:#fff">
+    <label style="display:flex;align-items:center;gap:12px;min-height:58px;font-size:18px;font-weight:700"><input type="checkbox" id="lshow" style="width:30px;height:30px">Ver la clave · Show password</label>
+    <button class="big y" type="submit" id="lbtn">ENTRAR · OPEN</button>
+  </form>
+  <div class="warn red" id="lerr" hidden><span>Clave incorrecta. Inténtalo otra vez.<br>Wrong password. Try again.</span></div>
+</section>
+<!-- INICIO -->
+<section class="scr" id="s-home" hidden>
+  <h2 data-t="¿Dónde está el carro?">¿Dónde está el carro?</h2>
+  <div class="step"><span data-t="1. Escribe la ubicación">1. Escribe la ubicación</span></div>
+  <form id="f" autocomplete="off">
+    <input id="code" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="E04-15-02" aria-label="Código de ubicación">
+    <p class="hint"><span data-t="Ejemplo:">Ejemplo:</span> <b>E04-15-02</b> <span data-t="(está en la hoja del carro)">(está en la hoja del carro)</span></p>
+    <button class="big y" type="submit"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span data-t="BUSCAR">BUSCAR</span></button>
+  </form>
+  <button class="big w" id="scan"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg><span data-t="Escanear con la cámara">Escanear con la cámara</span></button>
+  <div class="step"><span data-t="2. O toca un área">2. O toca un área</span></div>
+  <div class="areas" id="areas"></div>
+  <button class="big n" id="seeMap"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><span data-t="Ver mapa de toda la yarda">Ver mapa de toda la yarda</span></button>
+  <p class="foot" id="ver"></p>
+</section>
+
+<!-- RESULTADO -->
+<section class="scr" id="s-res" hidden>
+  <div style="font-size:20px;font-weight:700" data-t="El carro está en">El carro está en</div>
+  <div class="code" id="rCode"></div>
+  <div class="tiles">
+    <div class="tile area" id="tA"><span class="k" data-t="ÁREA">ÁREA</span><span class="v" id="vA"></span><span class="s" id="sA"></span></div>
+    <div class="tile"><span class="k" data-t="FILA">FILA</span><span class="v" id="vF"></span><span class="s" id="sF"></span></div>
+    <div class="tile"><span class="k" data-t="POSICIÓN">POSICIÓN</span><span class="v" id="vP"></span><span class="s" id="sP"></span></div>
+    <div class="tile"><span class="k" data-t="FONDO">FONDO</span><span class="v" id="vD"></span><span class="s" id="sD"></span></div>
+  </div>
+  <div id="rWarn"></div>
+  <div style="font-size:21px;font-weight:800;margin-top:18px" data-t="Así se ve en la yarda">Así se ve en la yarda</div>
+  <div class="mapbox" id="mini"></div>
+  <p class="cap"><span class="dotkey"></span><span id="miniCap"></span></p>
+  <button class="big n" id="bigMap"><span data-t="VER MAPA GRANDE">VER MAPA GRANDE</span></button>
+  <button class="big y" id="again"><span data-t="Buscar otro carro">Buscar otro carro</span></button>
+</section>
+
+<!-- NO ENCONTRADO -->
+<section class="scr" id="s-nf" hidden>
+  <h2><span data-t="No encontramos">No encontramos</span><br><span class="code" id="nCode" style="font-size:34px"></span></h2>
+  <div class="warn red" id="nWhy"></div>
+  <p style="font-size:18px;font-weight:600;margin:14px 0 4px"><span data-t="Revisa el código. Siempre tiene 3 partes:">Revisa el código. Siempre tiene 3 partes:</span></p>
+  <div class="parts"><div><b>E04</b><span data-t="Fila">Fila</span></div><div><b>15</b><span data-t="Posición">Posición</span></div><div><b>02</b><span data-t="Fondo">Fondo</span></div></div>
+  <div id="nSugW"><div style="font-size:21px;font-weight:800;margin:16px 0 8px" data-t="¿Quisiste decir…?">¿Quisiste decir…?</div><div class="sug" id="nSug"></div></div>
+  <button class="big y" id="retry"><span data-t="ESCRIBIR DE NUEVO">ESCRIBIR DE NUEVO</span></button>
+  <button class="big w" id="nMap"><span data-t="Buscar en el mapa">Buscar en el mapa</span></button>
+</section>
+
+<!-- MAPA -->
+<section class="scr" id="s-map" hidden>
+  <div id="mapHead" style="font-size:19px;font-weight:700;margin-bottom:8px"></div>
+  <div id="full" role="region" aria-label="Mapa"></div>
+  <div class="zoom"><button id="zOut" aria-label="Alejar">−</button><button id="zC" class="c"><span data-t="Centrar">Centrar</span></button><button id="zIn" aria-label="Acercar">+</button></div>
+  <div class="legend" id="legend"></div>
+</section>
+
+<!-- AREA -->
+<section class="scr" id="s-area" hidden>
+  <h2 id="aT"></h2>
+  <p class="hint" id="aS"></p>
+  <p style="font-size:18px;font-weight:600" data-t="Toca una fila para verla en el mapa.">Toca una fila para verla en el mapa.</p>
+  <div class="rowlist" id="aList"></div>
+</section>
+</main>
+
+<div id="cam" hidden role="dialog" aria-modal="true" aria-label="Escanear">
+  <video id="camv" playsinline muted></video>
+  <p id="camS"></p>
+  <button class="big y" id="camC"><span data-t="Cerrar">Cerrar</span></button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="data.enc.js"></script>
+<script>
+{
+  const E = window.YARD_ENC, $ = id => document.getElementById(id);
+  const b64 = s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0));
+  const u64 = u => btoa(String.fromCharCode.apply(null, new Uint8Array(u)));
+  async function keyFrom(pw) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(E.salt), iterations: E.it, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+  }
+  async function unlock(key) {
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(E.iv) }, key, b64(E.ct));
+    window.YARD = JSON.parse(new TextDecoder().decode(pt));
+  }
+  function start() { $('lock').hidden = true; const s = document.createElement('script'); s.src = 'app.js'; document.body.appendChild(s); }
+  function ask() { $('lock').hidden = false; $('back').hidden = true; setTimeout(() => $('lpw').focus(), 50); }
+  $('lshow').onchange = e => { $('lpw').type = e.target.checked ? 'text' : 'password'; };
+  $('lf').onsubmit = async e => {
+    e.preventDefault(); $('lerr').hidden = true; $('lbtn').disabled = true;
+    try {
+      const k = await keyFrom($('lpw').value.trim()); await unlock(k);
+      try { localStorage.setItem('yk', u64(await crypto.subtle.exportKey('raw', k))); } catch (x) {}
+      $('lpw').value = ''; start();
+    } catch (x) { $('lerr').hidden = false; $('lpw').select(); }
+    $('lbtn').disabled = false;
+  };
+  (async () => {
+    try {
+      const raw = localStorage.getItem('yk');
+      if (raw) { const k = await crypto.subtle.importKey('raw', b64(raw), 'AES-GCM', false, ['decrypt']); await unlock(k); return start(); }
+    } catch (x) { try { localStorage.removeItem('yk'); } catch (y) {} }
+    ask();
+  })();
+}
+</script>
+</body>
+</html>
