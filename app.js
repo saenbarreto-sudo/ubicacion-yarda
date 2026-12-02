@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -33,7 +33,7 @@ const EN = {
   'No se pudo abrir la cámara. Revisa el permiso en Ajustes > Safari > Cámara.': "Couldn't open the camera. Check Settings > Safari > Camera.",
   'No encontré un código de ubicación en:': "I didn't find a location code in:", 'Mapa de la yarda': 'Yard map',
   'Toca una fila para ver su nombre.': 'Tap a row to see its name.', 'Abre o cierra dos dedos para acercar o alejar.': 'Pinch with two fingers to zoom in or out.', 'Entrada': 'Entrance', 'Oficina': 'Office',
-  'Áreas': 'Areas', 'Calle (carros y personas)': 'Street (cars and people)', 'Separación (no se pasa)': "Divider (can't cross)", 'Ver la fila': 'See the row',
+  'Áreas': 'Areas', 'Mi ubicación': 'My location', 'Calibrar GPS': 'Calibrate GPS', '¿CÓMO LLEGO?': 'HOW DO I GET THERE?', 'Dejar de seguir': 'Stop following', 'Buscando tu ubicación…': 'Finding your location…', 'Activa la ubicación para Safari en Ajustes > Privacidad > Localización.': 'Turn on location for Safari in Settings > Privacy > Location Services.', 'Primero hay que calibrar el GPS con 2 esquinas de la yarda.': 'First the GPS must be calibrated with 2 corners of the yard.', 'Estás a': 'You are', 'del carro': 'from the car', 'Sigue la línea azul hasta el punto amarillo.': 'Follow the blue line to the yellow dot.', 'Tú (punto azul)': 'You (blue dot)', 'Parece que no estás en la yarda.': 'It looks like you are not in the yard.', 'precisión': 'accuracy', 'CALIBRAR': 'CALIBRATE', 'Párate en una esquina que reconozcas y toca ese mismo lugar en el mapa.': 'Stand at a corner you recognise and tap that same spot on the map.', 'Leyendo el GPS… quédate quieto.': 'Reading GPS… stay still.', 'Punto guardado': 'Point saved', 'Ve a otra esquina lejos de aquí y repite. Con 2 ya funciona; 3 es mejor.': 'Go to another corner far from here and repeat. 2 is enough; 3 is better.', 'No se pudo leer el GPS. Sal a un lugar abierto e inténtalo otra vez.': 'Could not read the GPS. Go to an open spot and try again.', 'Terminar': 'Done', 'Borrar calibración': 'Clear calibration', 'Copiar calibración': 'Copy calibration', 'Calibración copiada. Mándamela para dejarla fija en la app.': 'Calibration copied. Send it to me to make it permanent in the app.', 'puntos': 'points', 'GPS listo': 'GPS ready', 'GPS sin calibrar': 'GPS not calibrated', '¿Borrar la calibración de este celular?': 'Clear the calibration on this phone?', 'GPS débil': 'Weak GPS', 'Calle (carros y personas)': 'Street (cars and people)', 'Separación (no se pasa)': "Divider (can't cross)", 'Ver la fila': 'See the row',
   'y': 'and', 'Ubicación en la Yarda': 'Yard Locator', 'No encontrado': 'Not found', 'carros de fondo': 'cars deep', 'carro de fondo': 'car deep'
 };
 let lang = 'es';
@@ -144,6 +144,11 @@ function svgMap(o) {
   s += box(LD.dispatch, NAVY, 'Dispatch', '#fff', 11);
   s += box(LD.common, '#fff', tr('Oficina'), NAVY, 11);
   s += box(LD.entry, YEL, tr('Entrada'), NAVY, 9);
+  if (o.me) { const m = o.me;
+    if (o.dot) s += '<line x1="' + m.x + '" y1="' + m.y + '" x2="' + o.dot[0] + '" y2="' + o.dot[1] + '" stroke="#1D6FE8" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round"/>';
+    s += '<circle cx="' + m.x + '" cy="' + m.y + '" r="' + Math.max(14, m.r) + '" fill="#1D6FE8" fill-opacity="0.15" stroke="#1D6FE8" stroke-opacity="0.4"/>';
+    s += '<circle cx="' + m.x + '" cy="' + m.y + '" r="10" fill="#1D6FE8" stroke="#fff" stroke-width="4"/>'; }
+  if (o.cal) for (const c of o.cal) s += '<circle cx="' + c.x + '" cy="' + c.y + '" r="9" fill="#fff" stroke="#1D6FE8" stroke-width="4"/>';
   if (o.dot) { const [cx, cy] = o.dot, R = o.dotR || 12;
     s += '<circle class="pulse" cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="' + YEL + '" stroke-width="5"/>';
     s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="' + YEL + '" stroke="' + NAVY + '" stroke-width="4"/>'; }
@@ -230,12 +235,13 @@ function mapScreen(arg) {
   show('map', title);
   mapTarget = { r, pt: pt || (r ? dotXY(r, 0) : null), dot: !!pt };
   $('mapHead').textContent = r ? (tr('Fila') + ' ' + r + ' · ' + nPos(r) + ' ' + tr('posiciones') + ' · ' + fondoMax(r) + ' ' + tr(fondoMax(r) === 1 ? 'carro de fondo' : 'carros de fondo')) : tr('Toca una fila para ver su nombre.');
-  zoom = r ? 2.2 : 1; drawFull(true);
+  zoom = r ? 2.2 : 1; drawFull(true); gpsUI();
+  try { if (sessionStorage.getItem('yGo')) { sessionStorage.removeItem('yGo'); startTrack(true); } } catch (e) {}
   $('legend').innerHTML = ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map(a => '<span><i style="background:' + AC[a] + '"></i>' + a + '</span>').join('') + '<span><i style="background:' + AC.Privado + '"></i>G09</span><span><i style="background:#56616D;height:10px"></i>' + esc(tr('Calle (carros y personas)')) + '</span>';
 }
 function drawFull(center) {
   const box = $('full'), w = Math.round(box.clientWidth * zoom);
-  box.innerHTML = svgMap({ hl: mapTarget.r, dot: mapTarget.dot ? mapTarget.pt : null, w, fs: 15, dotR: 12 });
+  box.innerHTML = svgMap({ hl: mapTarget.r, dot: mapTarget.dot ? mapTarget.pt : null, w, fs: 15, dotR: 12, me: GPS.me, cal: GPS.calibrating ? GPS.cal : null });
   if (center) centerMap();
 }
 function centerMap() {
@@ -280,7 +286,7 @@ $('full').addEventListener('wheel', e => {
 $('zIn').onclick = () => setZoom(zoom * 1.5);
 $('zOut').onclick = () => setZoom(zoom / 1.5);
 $('zC').onclick = () => { zoom = mapTarget.r ? 2.2 : 1; sizeSvg(); centerMap(); };
-$('full').addEventListener('click', e => { if (Date.now() - pinched < 400) return; const g = e.target.closest('[data-row]'); if (g) go('#/map/' + g.dataset.row); });
+$('full').addEventListener('click', e => { if (Date.now() - pinched < 400) return; if (GPS.calibrating) return calTap(e); const g = e.target.closest('[data-row]'); if (g) go('#/map/' + g.dataset.row); });
 $('mini').addEventListener('click', () => $('bigMap').click());
 function areaScreen(a) {
   const rs = Object.keys(ROWS).filter(r => ROWS[r].a === a);
@@ -319,6 +325,93 @@ $('seeMap').onclick = () => go('#/map');
 $('again').onclick = () => { $('code').value = ''; go('#/'); setTimeout(() => $('code').focus(), 50); };
 $('retry').onclick = () => { go('#/'); setTimeout(() => { $('code').focus(); $('code').select(); }, 50); };
 window.addEventListener('resize', () => { if (!$('s-map').hidden) drawFull(true); });
+
+/* ---------- GPS: punto azul de la persona ---------- */
+const CAL0 = []; // calibración fija (se llena cuando Sabik la mande)
+const GPS = { cal: [], me: null, watch: null, calibrating: false, fit: null, follow: false };
+try { GPS.cal = JSON.parse(localStorage.getItem('ycal') || 'null') || CAL0.slice(); } catch (e) { GPS.cal = CAL0.slice(); }
+const toM = (lat, lon, o) => [(lon - o[1]) * Math.cos(o[0] * Math.PI / 180) * 111320, -(lat - o[0]) * 110540];
+function fitCal() {
+  const c = GPS.cal; GPS.fit = null; if (c.length < 2) return;
+  const o = [c[0].lat, c[0].lon], Z = c.map(p => toM(p.lat, p.lon, o)), W = c.map(p => [p.x, p.y]), n = c.length;
+  const zc = [0, 1].map(k => Z.reduce((t, z) => t + z[k], 0) / n), wc = [0, 1].map(k => W.reduce((t, w) => t + w[k], 0) / n);
+  let ar = 0, ai = 0, d = 0;
+  for (let i = 0; i < n; i++) { const zx = Z[i][0] - zc[0], zy = Z[i][1] - zc[1], wx = W[i][0] - wc[0], wy = W[i][1] - wc[1]; ar += wx * zx + wy * zy; ai += wy * zx - wx * zy; d += zx * zx + zy * zy; }
+  if (d < 25) return; // los puntos están muy juntos (menos de ~5 m)
+  ar /= d; ai /= d;
+  GPS.fit = { o, ar, ai, bx: wc[0] - (ar * zc[0] - ai * zc[1]), by: wc[1] - (ai * zc[0] + ar * zc[1]), s: Math.hypot(ar, ai) };
+}
+function toMap(lat, lon) { const f = GPS.fit, z = toM(lat, lon, f.o); return [f.ar * z[0] - f.ai * z[1] + f.bx, f.ai * z[0] + f.ar * z[1] + f.by]; }
+fitCal();
+function gpsUI() {
+  const on = !!GPS.watch;
+  $('gMe').innerHTML = '<span>' + esc(on ? tr('Dejar de seguir') : tr('Mi ubicación')) + '</span>';
+  $('gMe').classList.toggle('on', on);
+  $('gCal').hidden = GPS.calibrating;
+  $('calP').hidden = !GPS.calibrating;
+  $('gInfo').textContent = GPS.calibrating ? '' : (GPS.fit ? tr('GPS listo') + ' · ' + GPS.cal.length + ' ' + tr('puntos') : tr('GPS sin calibrar'));
+}
+function meInfo() {
+  const el = $('mapHead'); if (!GPS.me) return;
+  const m = GPS.me, acc = Math.round(m.acc);
+  if (m.x < -300 || m.y < -300 || m.x > Y.W + 300 || m.y > Y.H + 300) { el.textContent = tr('Parece que no estás en la yarda.'); return; }
+  if (mapTarget && mapTarget.dot) { const d = Math.round(Math.hypot(m.x - mapTarget.pt[0], m.y - mapTarget.pt[1]) / GPS.fit.s);
+    el.textContent = tr('Estás a') + ' ' + d + ' m ' + tr('del carro') + ' (±' + acc + ' m). ' + tr('Sigue la línea azul hasta el punto amarillo.'); }
+  else el.textContent = tr('Tú (punto azul)') + ' · ' + tr('precisión') + ' ±' + acc + ' m' + (acc > 25 ? ' · ' + tr('GPS débil') : '');
+}
+function startTrack(fitView) {
+  if (!GPS.fit) { toast(tr('Primero hay que calibrar el GPS con 2 esquinas de la yarda.')); return; }
+  if (!navigator.geolocation) return;
+  $('mapHead').textContent = tr('Buscando tu ubicación…');
+  let first = true;
+  GPS.watch = navigator.geolocation.watchPosition(p => {
+    const [x, y] = toMap(p.coords.latitude, p.coords.longitude);
+    GPS.me = { x, y, r: p.coords.accuracy * GPS.fit.s, acc: p.coords.accuracy };
+    if ($('s-map').hidden) return;
+    drawFull(false); meInfo();
+    if (first) { first = false; if (fitView && mapTarget.dot) fitBoth(); else centerOn([x, y]); }
+  }, () => { stopTrack(); toast(tr('Activa la ubicación para Safari en Ajustes > Privacidad > Localización.')); }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
+  gpsUI();
+}
+function stopTrack() { if (GPS.watch != null) navigator.geolocation.clearWatch(GPS.watch); GPS.watch = null; GPS.me = null; if (!$('s-map').hidden) { drawFull(false); } gpsUI(); }
+function centerOn(p) { const box = $('full'), sc = box.scrollWidth / Y.W; box.scrollLeft = p[0] * sc - box.clientWidth / 2; box.scrollTop = p[1] * sc - box.clientHeight / 2; }
+function fitBoth() {
+  const a = GPS.me, b = mapTarget.pt, box = $('full');
+  const dx = Math.abs(a.x - b[0]) + 120, dy = Math.abs(a.y - b[1]) + 120;
+  zoom = Math.max(1, Math.min(6, Math.min(box.clientWidth / (dx * box.clientWidth / Y.W), box.clientHeight / (dy * box.clientWidth / Y.W))));
+  drawFull(false); centerOn([(a.x + b[0]) / 2, (a.y + b[1]) / 2]);
+}
+$('gMe').onclick = () => { if (GPS.watch != null) stopTrack(); else startTrack(false); };
+$('gCal').onclick = () => { GPS.calibrating = true; $('calS').textContent = tr('Párate en una esquina que reconozcas y toca ese mismo lugar en el mapa.'); drawFull(false); gpsUI(); };
+$('calDone').onclick = () => { GPS.calibrating = false; drawFull(false); gpsUI(); };
+$('calClr').onclick = () => { if (!confirm(tr('¿Borrar la calibración de este celular?'))) return; GPS.cal = []; try { localStorage.removeItem('ycal'); } catch (e) {} fitCal(); stopTrack(); drawFull(false); gpsUI(); };
+$('calCopy').onclick = async () => { const t = JSON.stringify(GPS.cal.map(c => ({ lat: +c.lat.toFixed(7), lon: +c.lon.toFixed(7), x: Math.round(c.x), y: Math.round(c.y) })));
+  try { await navigator.clipboard.writeText(t); toast(tr('Calibración copiada. Mándamela para dejarla fija en la app.')); } catch (e) { prompt(tr('Copiar calibración'), t); } };
+function readGPS() {
+  return new Promise((res, rej) => {
+    const got = []; let id = null;
+    const end = () => { navigator.geolocation.clearWatch(id); const good = got.filter(p => p.accuracy <= 20).sort((a, b) => a.accuracy - b.accuracy).slice(0, 6);
+      const use = good.length ? good : got.sort((a, b) => a.accuracy - b.accuracy).slice(0, 1);
+      if (!use.length) return rej(new Error('gps'));
+      res({ lat: use.reduce((t, p) => t + p.latitude, 0) / use.length, lon: use.reduce((t, p) => t + p.longitude, 0) / use.length, acc: use[0].accuracy }); };
+    id = navigator.geolocation.watchPosition(p => { got.push(p.coords); if (got.filter(q => q.accuracy <= 10).length >= 6) { clearTimeout(t); end(); } }, () => {}, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
+    const t = setTimeout(end, 9000);
+  });
+}
+async function calTap(e) {
+  const svg = $('full').querySelector('svg'); if (!svg || !navigator.geolocation) return;
+  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const m = pt.matrixTransform(svg.getScreenCTM().inverse());
+  $('calS').textContent = tr('Leyendo el GPS… quédate quieto.');
+  try {
+    const g = await readGPS();
+    GPS.cal.push({ lat: g.lat, lon: g.lon, x: m.x, y: m.y, acc: Math.round(g.acc) });
+    try { localStorage.setItem('ycal', JSON.stringify(GPS.cal)); } catch (x) {}
+    fitCal(); drawFull(false);
+    $('calS').textContent = tr('Punto guardado') + ' (' + GPS.cal.length + ', ±' + Math.round(g.acc) + ' m). ' + tr('Ve a otra esquina lejos de aquí y repite. Con 2 ya funciona; 3 es mejor.');
+  } catch (x) { $('calS').textContent = tr('No se pudo leer el GPS. Sal a un lugar abierto e inténtalo otra vez.'); }
+}
+$('goCar').onclick = () => { try { sessionStorage.setItem('yGo', '1'); } catch (e) {} $('bigMap').click(); };
+window.addEventListener('hashchange', () => { if ($('s-map').hidden && GPS.watch != null) stopTrack(); });
 
 /* ---------- escáner ---------- */
 let scan = null, lastAt = 0;
