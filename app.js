@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -32,7 +32,7 @@ const EN = {
   'Abriendo cámara…': 'Opening camera…', 'Apunta al código QR o de barras': 'Point at the QR code or barcode',
   'No se pudo abrir la cámara. Revisa el permiso en Ajustes > Safari > Cámara.': "Couldn't open the camera. Check Settings > Safari > Camera.",
   'No encontré un código de ubicación en:': "I didn't find a location code in:", 'Mapa de la yarda': 'Yard map',
-  'Toca una fila para ver su nombre.': 'Tap a row to see its name.', 'Entrada': 'Entrance', 'Oficina': 'Office',
+  'Toca una fila para ver su nombre.': 'Tap a row to see its name.', 'Abre o cierra dos dedos para acercar o alejar.': 'Pinch with two fingers to zoom in or out.', 'Entrada': 'Entrance', 'Oficina': 'Office',
   'Áreas': 'Areas', 'Separación (no se pasa)': "Divider (can't cross)", 'Ver la fila': 'See the row',
   'y': 'and', 'Ubicación en la Yarda': 'Yard Locator', 'No encontrado': 'Not found', 'carros de fondo': 'cars deep', 'carro de fondo': 'car deep'
 };
@@ -225,15 +225,44 @@ function centerMap() {
   const p = mapTarget && mapTarget.pt ? mapTarget.pt : [Y.W / 2, Y.H / 2];
   box.scrollLeft = p[0] * sc - box.clientWidth / 2; box.scrollTop = p[1] * sc - box.clientHeight / 2;
 }
-function setZoom(z) {
-  const box = $('full'), sc0 = box.scrollWidth / Y.W, cx = (box.scrollLeft + box.clientWidth / 2) / sc0, cy = (box.scrollTop + box.clientHeight / 2) / sc0;
-  zoom = Math.max(1, Math.min(6, z)); drawFull(false);
-  const sc = box.scrollWidth / Y.W; box.scrollLeft = cx * sc - box.clientWidth / 2; box.scrollTop = cy * sc - box.clientHeight / 2;
+function sizeSvg() {
+  const box = $('full'), svg = box.querySelector('svg'); if (!svg) return;
+  const w = Math.round(box.clientWidth * zoom); svg.setAttribute('width', w); svg.setAttribute('height', Math.round(w * Y.H / Y.W));
 }
+// z = zoom nuevo; (px, py) = punto del mapa (coordenadas del plano) que debe quedar bajo (ax, ay) dentro de la caja
+function setZoom(z, ax, ay, px, py) {
+  const box = $('full'), sc0 = box.scrollWidth / Y.W;
+  if (ax == null) { ax = box.clientWidth / 2; ay = box.clientHeight / 2; }
+  if (px == null) { px = (box.scrollLeft + ax) / sc0; py = (box.scrollTop + ay) / sc0; }
+  zoom = Math.max(1, Math.min(8, z)); sizeSvg();
+  const sc = box.scrollWidth / Y.W; box.scrollLeft = px * sc - ax; box.scrollTop = py * sc - ay;
+}
+/* zoom con los dedos (pellizcar) y con el trackpad */
+let pinch = null, pinched = 0;
+const tPt = (t, box) => { const r = box.getBoundingClientRect(); return [t.clientX - r.left, t.clientY - r.top]; };
+$('full').addEventListener('touchstart', e => {
+  if (e.touches.length !== 2) return;
+  const box = $('full'), a = tPt(e.touches[0], box), b = tPt(e.touches[1], box), sc = box.scrollWidth / Y.W;
+  const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+  pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, z: zoom, px: (box.scrollLeft + mx) / sc, py: (box.scrollTop + my) / sc };
+  e.preventDefault();
+}, { passive: false });
+$('full').addEventListener('touchmove', e => {
+  if (!pinch || e.touches.length !== 2) return;
+  e.preventDefault();
+  const box = $('full'), a = tPt(e.touches[0], box), b = tPt(e.touches[1], box);
+  setZoom(pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, pinch.px, pinch.py);
+}, { passive: false });
+$('full').addEventListener('touchend', e => { if (pinch && e.touches.length < 2) { pinch = null; pinched = Date.now(); } });
+['gesturestart', 'gesturechange'].forEach(ev => $('full').addEventListener(ev, e => e.preventDefault()));
+$('full').addEventListener('wheel', e => {
+  if (!e.ctrlKey) return; e.preventDefault();
+  const r = $('full').getBoundingClientRect(); setZoom(zoom * Math.exp(-e.deltaY / 150), e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
 $('zIn').onclick = () => setZoom(zoom * 1.5);
 $('zOut').onclick = () => setZoom(zoom / 1.5);
-$('zC').onclick = () => { if (!mapTarget.r) zoom = 1; drawFull(false); centerMap(); };
-$('full').addEventListener('click', e => { const g = e.target.closest('[data-row]'); if (g) go('#/map/' + g.dataset.row); });
+$('zC').onclick = () => { zoom = mapTarget.r ? 2.2 : 1; sizeSvg(); centerMap(); };
+$('full').addEventListener('click', e => { if (Date.now() - pinched < 400) return; const g = e.target.closest('[data-row]'); if (g) go('#/map/' + g.dataset.row); });
 $('mini').addEventListener('click', () => $('bigMap').click());
 function areaScreen(a) {
   const rs = Object.keys(ROWS).filter(r => ROWS[r].a === a);
