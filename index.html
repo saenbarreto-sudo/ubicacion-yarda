@@ -26,6 +26,7 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:800;line-height:1.15}
 .lang button[aria-pressed=true]{background:#fff;color:var(--navy)}
 main{max-width:640px;margin:0 auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 28px)}
 [hidden]{display:none!important}
+.gps{display:flex;gap:10px}.gps .big{flex:1;font-size:18px}#gMe.on{background:#1D6FE8;border-color:#1D6FE8}
 h2{font-size:30px;line-height:1.1;margin:6px 0 14px;font-weight:800}
 .step{font-size:21px;font-weight:800;margin:18px 0 8px}
 .hint{color:var(--mut);font-size:17px;margin:4px 0 10px}
@@ -132,6 +133,7 @@ h2{font-size:30px;line-height:1.1;margin:6px 0 14px;font-weight:800}
   <div style="font-size:21px;font-weight:800;margin-top:18px" data-t="Así se ve en la yarda">Así se ve en la yarda</div>
   <div class="mapbox" id="mini"></div>
   <p class="cap"><span class="dotkey"></span><span id="miniCap"></span></p>
+  <button class="big n" id="goCar" style="background:#1D6FE8;border-color:#1D6FE8"><span data-t="¿CÓMO LLEGO?">¿CÓMO LLEGO?</span></button>
   <button class="big n" id="bigMap"><span data-t="VER MAPA GRANDE">VER MAPA GRANDE</span></button>
   <button class="big y" id="again"><span data-t="Buscar otro carro">Buscar otro carro</span></button>
 </section>
@@ -152,6 +154,11 @@ h2{font-size:30px;line-height:1.1;margin:6px 0 14px;font-weight:800}
   <div id="mapHead" style="font-size:19px;font-weight:700;margin-bottom:8px"></div>
   <div id="full" role="region" aria-label="Mapa"></div>
   <div class="zoom"><button id="zOut" aria-label="Alejar">−</button><button id="zC" class="c"><span data-t="Centrar">Centrar</span></button><button id="zIn" aria-label="Acercar">+</button></div>
+  <div class="gps"><button id="gMe" class="big n"><span>Mi ubicación</span></button><button id="gCal" class="big w"><span data-t="Calibrar GPS">Calibrar GPS</span></button></div>
+  <p class="cap" id="gInfo"></p>
+  <div id="calP" class="warn" hidden><div style="flex:1"><b data-t="CALIBRAR">CALIBRAR</b><p id="calS" style="margin:6px 0 10px"></p>
+    <div class="gps"><button id="calDone" class="big y"><span data-t="Terminar">Terminar</span></button><button id="calCopy" class="big w"><span data-t="Copiar calibración">Copiar calibración</span></button></div>
+    <button id="calClr" class="big w" style="border-color:#C93B3B;color:#C93B3B"><span data-t="Borrar calibración">Borrar calibración</span></button></div></div>
   <p class="cap" data-t="Abre o cierra dos dedos para acercar o alejar.">Abre o cierra dos dedos para acercar o alejar.</p>
   <div class="legend" id="legend"></div>
 </section>
