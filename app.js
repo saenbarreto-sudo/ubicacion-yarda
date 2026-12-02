@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '1.8.0';
+const VERSION = '1.8.1';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -148,7 +148,7 @@ function svgMap(o) {
     if (SR.has(r)) { const hor = w >= h, b = hor ? [x, y + h / 2 - SW / 2, w, SW] : [x + w / 2 - SW / 2, y, SW, h];
       s += '<g data-row="' + r + '"' + (dim ? ' opacity="0.45"' : '') + '>' + stRect(b) + (o.edit ? '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="3 3"/>' : '') + '</g>'; continue; }
     const fill = of ? '#EEF1F4' : AC[a] || '#888';
-    s += '<g data-row="' + (r === 'C03' ? 'C02' : r) + '" style="cursor:pointer"' + (dim ? ' opacity="0.45"' : '') + '>';
+    s += '<g data-row="' + (r === 'C03' && !o.edit ? 'C02' : r) + '" style="cursor:pointer"' + (dim ? ' opacity="0.45"' : '') + '>';
     s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="3" fill="' + fill + '"' + (of ? ' stroke="#6B7C8D" stroke-width="1.5" stroke-dasharray="5 3"' : '') + '/>';
     if (lab) { const vert = h > w * 1.6, txt = r === 'G09' ? 'G09 PRIVADO' : r, col = of ? '#4A5A6A' : ink(a), f = Math.min(fs, (vert ? w : h) * 0.8);
       if (f >= 7) s += '<text x="' + (x + w / 2) + '" y="' + (y + h / 2) + '" font-size="' + f + '" font-weight="800" fill="' + col + '" text-anchor="middle" dominant-baseline="central"' + (vert ? ' transform="rotate(-90 ' + (x + w / 2) + ' ' + (y + h / 2) + ')"' : '') + ' font-family="system-ui,sans-serif">' + esc(txt) + '</text>'; }
