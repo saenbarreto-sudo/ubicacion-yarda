@@ -26,7 +26,7 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:800;line-height:1.15}
 .lang button[aria-pressed=true]{background:#fff;color:var(--navy)}
 main{max-width:640px;margin:0 auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 28px)}
 [hidden]{display:none!important}
-.gps{display:flex;gap:10px}.gps .big{flex:1;font-size:18px}#gMe.on{background:#1D6FE8;border-color:#1D6FE8}
+.gps{display:flex;gap:10px}.ed{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.ed button{min-height:54px;font-size:17px;font-weight:800;border:3px solid #13243A;border-radius:12px;background:#fff;color:#13243A}.ed button:disabled{opacity:.35}.ed .k{background:#13243A;color:#fff}#edTools[hidden],#edP[hidden],.ed [hidden]{display:none!important}.gps .big{flex:1;font-size:18px}#gMe.on{background:#1D6FE8;border-color:#1D6FE8}
 h2{font-size:30px;line-height:1.1;margin:6px 0 14px;font-weight:800}
 .step{font-size:21px;font-weight:800;margin:18px 0 8px}
 .hint{color:var(--mut);font-size:17px;margin:4px 0 10px}
@@ -159,6 +159,16 @@ h2{font-size:30px;line-height:1.1;margin:6px 0 14px;font-weight:800}
   <div id="calP" class="warn" hidden><div style="flex:1"><b data-t="CALIBRAR">CALIBRAR</b><p id="calS" style="margin:6px 0 10px"></p>
     <div class="gps"><button id="calDone" class="big y"><span data-t="Terminar">Terminar</span></button><button id="calCopy" class="big w"><span data-t="Copiar calibración">Copiar calibración</span></button></div>
     <button id="calClr" class="big w" style="border-color:#C93B3B;color:#C93B3B"><span data-t="Borrar calibración">Borrar calibración</span></button></div></div>
+  <button id="eBtn" class="big w"><span data-t="Editar mapa">Editar mapa</span></button>
+  <div id="edP" class="warn" hidden><div style="flex:1"><b data-t="EDITAR MAPA">EDITAR MAPA</b><p id="edS" style="margin:6px 0 4px;font-weight:700"></p>
+    <div id="edTools">
+      <div class="ed"><span></span><button id="eU" class="k" aria-label="Arriba">↑</button><span></span><button id="eL" class="k" aria-label="Izquierda">←</button><button id="eStep"><span>Paso: 5</span></button><button id="eR" class="k" aria-label="Derecha">→</button><span></span><button id="eD" class="k" aria-label="Abajo">↓</button><span></span></div>
+      <div class="ed"><button id="eW-"><span data-t="Ancho">Ancho</span> −</button><button id="eW+"><span data-t="Ancho">Ancho</span> +</button><button id="eRot"><span data-t="Girar">Girar</span></button><button id="eH-"><span data-t="Alto">Alto</span> −</button><button id="eH+"><span data-t="Alto">Alto</span> +</button><button id="eFlip"><span data-t="Pos. 1 al otro lado">Pos. 1 al otro lado</span></button></div>
+      <div class="ed"><button id="eSR"><span>Es calle</span></button><button id="eDel" style="border-color:#C93B3B;color:#C93B3B"><span data-t="Borrar calle">Borrar calle</span></button></div>
+    </div>
+    <div class="ed"><button id="eNew"><span data-t="Nueva calle">Nueva calle</span></button><button id="eUndo"><span data-t="Deshacer">Deshacer</span></button><button id="eReset" style="border-color:#C93B3B;color:#C93B3B"><span data-t="Volver al original">Volver al original</span></button></div>
+    <div class="gps"><button id="eDone" class="big y"><span data-t="Terminar">Terminar</span></button><button id="eCopy" class="big w"><span data-t="Copiar mapa">Copiar mapa</span></button></div>
+  </div></div>
   <p class="cap" data-t="Abre o cierra dos dedos para acercar o alejar.">Abre o cierra dos dedos para acercar o alejar.</p>
   <div class="legend" id="legend"></div>
 </section>
