@@ -26,7 +26,7 @@ header h1{flex:1;margin:0;font-size:20px;font-weight:800;line-height:1.15}
 .lang button[aria-pressed=true]{background:#fff;color:var(--navy)}
 main{max-width:640px;margin:0 auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 28px)}
 [hidden]{display:none!important}
-.gps{display:flex;gap:10px}.ed{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.ed button{min-height:54px;font-size:17px;font-weight:800;border:3px solid #13243A;border-radius:12px;background:#fff;color:#13243A}.ed button:disabled{opacity:.35}.ed .k{background:#13243A;color:#fff}#edTools[hidden],#edP[hidden],.ed [hidden]{display:none!important}.gps .big{flex:1;font-size:18px}#gMe.on{background:#1D6FE8;border-color:#1D6FE8}
+.gps{display:flex;gap:10px}body.edmode{overflow:hidden}body.edmode #full{position:fixed;inset:0;z-index:40;height:100dvh;min-height:0;border:0;border-radius:0}.edo{position:fixed;z-index:50;font-family:inherit}.edo[hidden],.sheet[hidden]{display:none!important}#edTop{top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;background:rgba(19,36,58,.94);color:#fff}#edS{flex:1;font-size:16px;font-weight:700;line-height:1.25}#edTop button{min-height:50px;padding:0 18px;border-radius:14px;border:0;background:var(--y);color:var(--navy);font-size:18px;font-weight:900}#edHint{top:calc(env(safe-area-inset-top) + 74px);left:10px;right:10px;background:#1D6FE8;color:#fff;border-radius:14px;padding:12px 14px;font-size:17px;font-weight:700;text-align:center}#edBot{left:0;right:0;bottom:0;display:flex;gap:10px;align-items:flex-end;padding:10px 12px calc(env(safe-area-inset-bottom) + 12px);pointer-events:none}#edBot button{pointer-events:auto;min-height:58px;border-radius:18px;border:3px solid var(--navy);background:#fff;color:var(--navy);font-size:16px;font-weight:800;padding:0 14px;box-shadow:0 3px 10px rgba(0,0,0,.25)}#edBot button:disabled{opacity:.4}#edBot .sp{flex:1}#eAdd{width:70px;height:70px;border-radius:50%!important;background:var(--y)!important;font-size:40px!important;line-height:1;padding:0!important}#edBar{display:flex;gap:6px;background:var(--navy);border-radius:16px;padding:6px;box-shadow:0 4px 14px rgba(0,0,0,.35)}#edBar button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:56px;min-height:56px;border:0;border-radius:12px;background:#fff;color:var(--navy);font-size:22px;line-height:1}#edBar button b{font-size:11px;margin-top:3px}#edBar button[hidden]{display:none}#tDel{background:#FDE7E7!important;color:#C93B3B!important}#edPad{right:12px;bottom:calc(env(safe-area-inset-bottom) + 92px);display:grid;grid-template-columns:repeat(3,52px);gap:6px}#edPad button{height:52px;border-radius:12px;border:0;background:var(--navy);color:#fff;font-size:24px;font-weight:900}.sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}.sheet>div{width:100%;background:#fff;border-radius:22px 22px 0 0;padding:16px 14px calc(env(safe-area-inset-bottom) + 16px)}.sheet h3{margin:4px 4px 10px;font-size:20px}.sheet button{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;margin-top:8px;border-radius:16px;border:3px solid var(--navy);background:#fff;color:var(--navy);font-size:20px;font-weight:800;padding:0 16px;text-align:left}.sheet button i{font-style:normal;font-size:28px}.sheet button.x{justify-content:center;background:#EEF1F4;border-color:#EEF1F4}.gps .big{flex:1;font-size:18px}#gMe.on{background:#1D6FE8;border-color:#1D6FE8}
 h2{font-size:30px;line-height:1.1;margin:6px 0 14px;font-weight:800}
 .step{font-size:21px;font-weight:800;margin:18px 0 8px}
 .hint{color:var(--mut);font-size:17px;margin:4px 0 10px}
@@ -160,15 +160,6 @@ h2{font-size:30px;line-height:1.1;margin:6px 0 14px;font-weight:800}
     <div class="gps"><button id="calDone" class="big y"><span data-t="Terminar">Terminar</span></button><button id="calCopy" class="big w"><span data-t="Copiar calibración">Copiar calibración</span></button></div>
     <button id="calClr" class="big w" style="border-color:#C93B3B;color:#C93B3B"><span data-t="Borrar calibración">Borrar calibración</span></button></div></div>
   <button id="eBtn" class="big w"><span data-t="Editar mapa">Editar mapa</span></button>
-  <div id="edP" class="warn" hidden><div style="flex:1"><b data-t="EDITAR MAPA">EDITAR MAPA</b><p id="edS" style="margin:6px 0 4px;font-weight:700"></p>
-    <div id="edTools">
-      <div class="ed"><span></span><button id="eU" class="k" aria-label="Arriba">↑</button><span></span><button id="eL" class="k" aria-label="Izquierda">←</button><button id="eStep"><span>Paso: 5</span></button><button id="eR" class="k" aria-label="Derecha">→</button><span></span><button id="eD" class="k" aria-label="Abajo">↓</button><span></span></div>
-      <div class="ed"><button id="eW-"><span data-t="Ancho">Ancho</span> −</button><button id="eW+"><span data-t="Ancho">Ancho</span> +</button><button id="eRot"><span data-t="Girar">Girar</span></button><button id="eH-"><span data-t="Alto">Alto</span> −</button><button id="eH+"><span data-t="Alto">Alto</span> +</button><button id="eFlip"><span data-t="Pos. 1 al otro lado">Pos. 1 al otro lado</span></button></div>
-      <div class="ed"><button id="eSR"><span>Es calle</span></button><button id="eDel" style="border-color:#C93B3B;color:#C93B3B"><span data-t="Borrar calle">Borrar calle</span></button></div>
-    </div>
-    <div class="ed"><button id="eNew"><span data-t="Nueva calle">Nueva calle</span></button><button id="eUndo"><span data-t="Deshacer">Deshacer</span></button><button id="eReset" style="border-color:#C93B3B;color:#C93B3B"><span data-t="Volver al original">Volver al original</span></button></div>
-    <div class="gps"><button id="eDone" class="big y"><span data-t="Terminar">Terminar</span></button><button id="eCopy" class="big w"><span data-t="Copiar mapa">Copiar mapa</span></button></div>
-  </div></div>
   <p class="cap" data-t="Abre o cierra dos dedos para acercar o alejar.">Abre o cierra dos dedos para acercar o alejar.</p>
   <div class="legend" id="legend"></div>
 </section>
@@ -187,6 +178,22 @@ h2{font-size:30px;line-height:1.1;margin:6px 0 14px;font-weight:800}
   <p id="camS"></p>
   <button class="big y" id="camC"><span data-t="Cerrar">Cerrar</span></button>
 </div>
+<div id="edTop" class="edo" hidden><span id="edS"></span><button id="eDone"><span data-t="Listo">Listo</span></button></div>
+<div id="edHint" class="edo" hidden></div>
+<div id="edBar" class="edo" hidden>
+  <button id="tDel" aria-label="Borrar">🗑<b data-t="Borrar">Borrar</b></button><button id="tRot" aria-label="Girar">🔄<b data-t="Girar">Girar</b></button>
+  <button id="tName" aria-label="Nombre">✏️<b data-t="Nombre">Nombre</b></button><button id="tCol" aria-label="Color">🎨<b data-t="Color">Color</b></button>
+  <button id="tFlip" aria-label="Posición 1">↔️<b data-t="Pos. 1">Pos. 1</b></button><button id="tSR">🛣<b>Calle</b></button>
+</div>
+<div id="edPad" class="edo" hidden><span></span><button id="pU" aria-label="Arriba">↑</button><span></span><button id="pL" aria-label="Izquierda">←</button><button id="pD" aria-label="Abajo">↓</button><button id="pR" aria-label="Derecha">→</button></div>
+<div id="edBot" class="edo" hidden><button id="eUndo">↩️ <span data-t="Deshacer">Deshacer</span></button><button id="eCopy">📋 <span data-t="Copiar mapa">Copiar mapa</span></button><button id="eMore" aria-label="Más">⋯</button><span class="sp"></span><button id="eAdd" aria-label="Agregar">+</button></div>
+<div id="edAddM" class="sheet" hidden><div><h3 data-t="Agregar">Agregar</h3>
+  <button id="aSt"><i>🛣</i><span data-t="Calle">Calle</span></button><button id="aBx"><i>🏢</i><span data-t="Oficina o edificio">Oficina o edificio</span></button><button id="aZn"><i>⬚</i><span data-t="Zona">Zona</span></button>
+  <button class="x" data-close><span data-t="Cancelar">Cancelar</span></button></div></div>
+<div id="edMoreM" class="sheet" hidden><div><h3 data-t="Más">Más</h3>
+  <button id="eMag"><i>🧲</i><b>Imán</b></button><button id="eFine"><i>🎯</i><b>Ajuste fino</b></button>
+  <button id="eReset" style="border-color:#C93B3B;color:#C93B3B"><i>⟲</i><span data-t="Volver al original">Volver al original</span></button>
+  <button class="x" data-close><span data-t="Cancelar">Cancelar</span></button></div></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="data.enc.js"></script>
 <script>
