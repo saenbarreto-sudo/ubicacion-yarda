@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -33,7 +33,7 @@ const EN = {
   'No se pudo abrir la cámara. Revisa el permiso en Ajustes > Safari > Cámara.': "Couldn't open the camera. Check Settings > Safari > Camera.",
   'No encontré un código de ubicación en:': "I didn't find a location code in:", 'Mapa de la yarda': 'Yard map',
   'Toca una fila para ver su nombre.': 'Tap a row to see its name.', 'Abre o cierra dos dedos para acercar o alejar.': 'Pinch with two fingers to zoom in or out.', 'Entrada': 'Entrance', 'Oficina': 'Office',
-  'Áreas': 'Areas', 'Separación (no se pasa)': "Divider (can't cross)", 'Ver la fila': 'See the row',
+  'Áreas': 'Areas', 'Calle (carros y personas)': 'Street (cars and people)', 'Separación (no se pasa)': "Divider (can't cross)", 'Ver la fila': 'See the row',
   'y': 'and', 'Ubicación en la Yarda': 'Yard Locator', 'No encontrado': 'Not found', 'carros de fondo': 'cars deep', 'carro de fondo': 'car deep'
 };
 let lang = 'es';
@@ -91,6 +91,21 @@ function suggest(q) {
 
 /* ---------- mapa (SVG) ---------- */
 const G = Y.geo, LD = Y.land;
+/* Calles: donde el plano tenía línea roja pasan carros y personas. Se abre una calle y se recortan las filas de cada lado. */
+const SW = 18;
+const STREETS = (LD.sep || []).map(([x, y, w, h]) => w >= h ? { hor: true, c: y + h / 2, a: x, b: x + w } : { hor: false, c: x + w / 2, a: y, b: y + h });
+const hits = (r, g) => Object.keys(G).some(k => { if (k === r) return false; const o = G[k]; return g[0] < o[0] + o[2] && g[0] + g[2] > o[0] && g[1] < o[1] + o[3] && g[1] + g[3] > o[1]; });
+for (const st of STREETS) {
+  const lo = st.c - SW / 2, hi = st.c + SW / 2, P = st.hor ? [0, 2, 1, 3] : [1, 3, 0, 2]; // [eje largo, tamaño, eje corto, tamaño]
+  const rows = Object.keys(G).filter(r => { const g = G[r]; return Math.min(g[P[0]] + g[P[1]], st.b) - Math.max(g[P[0]], st.a) >= g[P[1]] * 0.3 && g[P[2]] < hi + 12 && g[P[2]] + g[P[3]] > lo - 12; });
+  if (!rows.length) continue;
+  st.a = Math.min(...rows.map(r => G[r][P[0]])); st.b = Math.max(...rows.map(r => G[r][P[0]] + G[r][P[1]]));
+  for (const r of rows) {
+    const g = G[r], before = g[P[2]] + g[P[3]] / 2 < st.c, n = g.slice();
+    if (before) { const d = g[P[2]] + g[P[3]] - lo; if (d <= 0) continue; n[P[2]] -= d; if (!hits(r, n)) { g[P[2]] = n[P[2]]; continue; } g[P[3]] = Math.max(12, lo - g[P[2]]); }
+    else { const d = hi - g[P[2]]; if (d <= 0) continue; n[P[2]] += d; if (!hits(r, n)) { g[P[2]] = n[P[2]]; continue; } const end = g[P[2]] + g[P[3]]; g[P[2]] = hi; g[P[3]] = Math.max(12, end - hi); }
+  }
+}
 function dotXY(r, p) {
   const g = G[r]; if (!g) return null;
   const [x, y, w, h, d] = g, N = nPos(r), t = p ? (p - 0.5) / N : 0.5;
@@ -109,6 +124,10 @@ function svgMap(o) {
   s += '<rect x="0" y="0" width="' + Y.W + '" height="' + Y.H + '" fill="#C9D1D9"/>';
   // parqueadero privado
   const pv = LD.priv; s += '<rect x="' + pv[0] + '" y="' + pv[1] + '" width="' + pv[2] + '" height="' + pv[3] + '" rx="6" fill="none" stroke="' + NAVY + '" stroke-width="3" stroke-dasharray="8 5"/>';
+  for (const st of STREETS) {
+    if (st.hor) s += '<rect x="' + st.a + '" y="' + (st.c - SW / 2) + '" width="' + (st.b - st.a) + '" height="' + SW + '" fill="#56616D"/><line x1="' + (st.a + 4) + '" y1="' + st.c + '" x2="' + (st.b - 4) + '" y2="' + st.c + '" stroke="#fff" stroke-width="1.6" stroke-dasharray="9 7"/>';
+    else s += '<rect x="' + (st.c - SW / 2) + '" y="' + st.a + '" width="' + SW + '" height="' + (st.b - st.a) + '" fill="#56616D"/><line x1="' + st.c + '" y1="' + (st.a + 4) + '" x2="' + st.c + '" y2="' + (st.b - 4) + '" stroke="#fff" stroke-width="1.6" stroke-dasharray="9 7"/>';
+  }
   for (const r in G) {
     const [x, y, w, h] = G[r], a = areaOf(r), of = ROWS[r] && ROWS[r].t === 'O', on = hlSet.has(r), dim = hl && !on;
     const fill = of ? '#EEF1F4' : AC[a] || '#888';
@@ -118,7 +137,6 @@ function svgMap(o) {
       if (f >= 7) s += '<text x="' + (x + w / 2) + '" y="' + (y + h / 2) + '" font-size="' + f + '" font-weight="800" fill="' + col + '" text-anchor="middle" dominant-baseline="central"' + (vert ? ' transform="rotate(-90 ' + (x + w / 2) + ' ' + (y + h / 2) + ')"' : '') + ' font-family="system-ui,sans-serif">' + esc(txt) + '</text>'; }
     s += '</g>';
   }
-  for (const b of LD.sep) s += '<rect x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '" fill="#E03131"/>';
   const box = (b, fill, txt, col, f) => '<rect x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '" rx="4" fill="' + fill + '" stroke="' + NAVY + '" stroke-width="2"/>' + (lab ? '<text x="' + (b[0] + b[2] / 2) + '" y="' + (b[1] + b[3] / 2) + '" font-size="' + f + '" font-weight="800" fill="' + col + '" text-anchor="middle" dominant-baseline="central" font-family="system-ui,sans-serif">' + esc(txt) + '</text>' : '');
   s += '<rect x="' + LD.ac[0] + '" y="' + LD.ac[1] + '" width="' + LD.ac[2] + '" height="' + LD.ac[3] + '" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>';
   s += '<rect x="' + LD.dc[0] + '" y="' + LD.dc[1] + '" width="' + LD.dc[2] + '" height="' + LD.dc[3] + '" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>';
@@ -213,7 +231,7 @@ function mapScreen(arg) {
   mapTarget = { r, pt: pt || (r ? dotXY(r, 0) : null), dot: !!pt };
   $('mapHead').textContent = r ? (tr('Fila') + ' ' + r + ' · ' + nPos(r) + ' ' + tr('posiciones') + ' · ' + fondoMax(r) + ' ' + tr(fondoMax(r) === 1 ? 'carro de fondo' : 'carros de fondo')) : tr('Toca una fila para ver su nombre.');
   zoom = r ? 2.2 : 1; drawFull(true);
-  $('legend').innerHTML = ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map(a => '<span><i style="background:' + AC[a] + '"></i>' + a + '</span>').join('') + '<span><i style="background:' + AC.Privado + '"></i>G09</span><span><i style="background:#E03131;height:5px"></i>' + esc(tr('Separación (no se pasa)')) + '</span>';
+  $('legend').innerHTML = ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map(a => '<span><i style="background:' + AC[a] + '"></i>' + a + '</span>').join('') + '<span><i style="background:' + AC.Privado + '"></i>G09</span><span><i style="background:#56616D;height:10px"></i>' + esc(tr('Calle (carros y personas)')) + '</span>';
 }
 function drawFull(center) {
   const box = $('full'), w = Math.round(box.clientWidth * zoom);
