@@ -40,7 +40,8 @@ h2{font-size:30px;line-height:1.1;margin:6px 0 14px;font-weight:800}
 .step{font-size:21px;font-weight:800;margin:18px 0 8px}
 .hint{color:var(--mut);font-size:17px;margin:4px 0 10px}
 .hint b{color:var(--navy);font-family:ui-monospace,Menlo,monospace}
-#code{width:100%;height:76px;border:3px solid var(--navy);border-radius:16px;padding:0 16px;font:800 36px ui-monospace,Menlo,monospace;letter-spacing:2px;color:var(--navy);background:#fff;text-transform:uppercase}
+.cwrap{position:relative}#clr{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:58px;height:58px;border:0;border-radius:14px;background:#EEF1F4;color:var(--navy);display:flex;align-items:center;justify-content:center;padding:0}#clr[hidden]{display:none}
+#code{width:100%;height:76px;border:3px solid var(--navy);border-radius:16px;padding:0 76px 0 16px;font:800 36px ui-monospace,Menlo,monospace;letter-spacing:2px;color:var(--navy);background:#fff;text-transform:uppercase}
 #code:focus{outline:4px solid var(--y);outline-offset:2px}
 .big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:66px;border-radius:16px;border:3px solid var(--navy);font-weight:800;font-size:22px;margin-top:12px;padding:8px 14px;text-align:center}
 .big.y{background:var(--y);color:var(--navy)}
@@ -117,7 +118,7 @@ h2{font-size:30px;line-height:1.1;margin:6px 0 14px;font-weight:800}
   <h2 data-t="¿Dónde está el carro?">¿Dónde está el carro?</h2>
   <div class="step"><span data-t="1. Escribe la ubicación">1. Escribe la ubicación</span></div>
   <form id="f" autocomplete="off">
-    <input id="code" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="E04-15-02" aria-label="Código de ubicación">
+    <div class="cwrap"><input id="code" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="E04-15-02" aria-label="Código de ubicación"><button type="button" id="clr" aria-label="Borrar" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="hint"><span data-t="Ejemplo:">Ejemplo:</span> <b>E04-15-02</b> <span data-t="(está en la hoja del carro)">(está en la hoja del carro)</span></p>
     <button class="big y" type="submit"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span data-t="BUSCAR">BUSCAR</span></button>
   </form>
