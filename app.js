@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '1.9.0';
+const VERSION = '2.0.0';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -9,6 +9,7 @@ const NAVY = '#0F2A44', YEL = '#FFC727';
 
 /* ---------- idioma ---------- */
 const EN = {
+  "Bahías de": "Bays of", "atrás": "back", "pasillo": "aisle", "existe": "exists", "borrada": "removed", "¿Quitar la última posición de": "Remove the last position of", "¿Quitar el fondo": "Remove depth", "de todas las posiciones de": "from every position of", "Fondo 1 cambió de lado. Míralo en el mapa.": "Depth 1 moved to the other side. Check it on the map.", "Nombre de la fila nueva (ej. E09)": "Name of the new row (e.g. E09)", "El nombre debe ser una letra de la A a la G y dos números, ej. E09.": "The name must be a letter from A to G and two numbers, e.g. E09.", "Esa fila ya existe en el mapa.": "That row is already on the map.", "estaba borrada. ¿La vuelvo a poner aquí?": "was removed. Put it back here?", "¿Cuántas posiciones tiene?": "How many positions does it have?", "¿Cuántos carros de fondo?": "How many cars deep?", "creada. Arrástrala a su lugar.": "created. Drag it into place.", "¿Borrar la fila": "Delete row", "Era una fila nueva: se borra con todas sus bahías.": "It was a new row: it is deleted with all its bays.", "no hay bahías.": "there are no bays.", "Fila nueva (con bahías)": "New row (with bays)", "Toca una bahía para quitarla o ponerla. Toca el número de arriba para toda la posición.": "Tap a bay to remove it or put it back. Tap the number on top for the whole position.", "Cambiar lado del fondo 1": "Switch side of depth 1",
   'Volver': 'Back', '¿Dónde está el carro?': 'Where is the car?', '1. Escribe la ubicación': '1. Type the location',
   'Ejemplo:': 'Example:', '(está en la hoja del carro)': "(it's on the car's sheet)", 'BUSCAR': 'SEARCH',
   'Escanear con la cámara': 'Scan with the camera', '2. O toca un área': '2. Or tap an area', 'Ver mapa de toda la yarda': 'See the whole yard map',
@@ -59,7 +60,9 @@ const topBit = m => { let k = 0; while (m >> k) k++; return k; };
 const fondoMax = r => Math.max(...ROWS[r].m.map(topBit));
 const has = (r, p, f) => !!(ROWS[r] && ROWS[r].m[p - 1] && (ROWS[r].m[p - 1] >> (f - 1)) & 1);
 const fondos = (r, p) => { const m = ROWS[r].m[p - 1] || 0, a = []; for (let k = 0; k < 32; k++) if ((m >> k) & 1) a.push(k + 1); return a; };
-const ALL = []; for (const r in ROWS) ROWS[r].m.forEach((m, i) => { for (let k = 0; k < 32; k++) if ((m >> k) & 1) ALL.push(codeOf(r, i + 1, k + 1)); });
+const ALL = []; function rebuildAll() { ALL.length = 0; for (const r in ROWS) ROWS[r].m.forEach((m, i) => { for (let k = 0; k < 32; k++) if ((m >> k) & 1) ALL.push(codeOf(r, i + 1, k + 1)); }); }
+const ORIG = {}; for (const r in ROWS) ORIG[r] = JSON.stringify(ROWS[r]);
+const GEO0 = new Set(Object.keys(Y.geo)); // filas como vienen del WMS (para saber qué cambió Sabik)
 
 /* ---------- leer el código ---------- */
 function parse(raw) {
@@ -96,7 +99,11 @@ const SW = 18;
 let SR = new Set(LD.sr || []); // filas Over Flow que en la realidad son calle
 let HR = new Set(LD.hr || []); // filas que Sabik quitó del mapa
 let XS = LD.xs || {}; // tramos extra de una fila (ej. A04 sigue después de la bahía de carga)
-try { const e = JSON.parse(localStorage.getItem('ymapEd') || 'null'); if (e && e.geo && e.st) { for (const k in e.geo) if (G[k]) G[k] = e.geo[k]; LD.st = e.st; SR = new Set(e.sr || []); HR = new Set(e.hr || []); XS = e.xs || {}; if (e.bx) LD.bx = e.bx; } } catch (e) {}
+let FS = new Set(LD.fs || []); // filas donde el fondo 1 está del otro lado
+function applyRows(rm) { for (const k in ROWS) if (!ORIG[k]) { delete ROWS[k]; if (!rm || !rm[k]) delete G[k]; } for (const k in ORIG) ROWS[k] = JSON.parse(ORIG[k]); if (rm) for (const k in rm) ROWS[k] = JSON.parse(JSON.stringify(rm[k])); rebuildAll(); }
+const rowsSnap = () => { const o = {}; for (const k in ROWS) if (ORIG[k] !== JSON.stringify(ROWS[k])) o[k] = ROWS[k]; return o; };
+try { const e = JSON.parse(localStorage.getItem('ymapEd') || 'null'); if (e && e.geo && e.st) { for (const k in e.geo) if (G[k] || (e.rm && e.rm[k])) G[k] = e.geo[k]; applyRows(e.rm); FS = new Set(e.fs || []); LD.st = e.st; SR = new Set(e.sr || []); HR = new Set(e.hr || []); XS = e.xs || {}; if (e.bx) LD.bx = e.bx; } } catch (e) {}
+if (!ALL.length) rebuildAll();
 /* Edificios y zonas (oficina, washing, dispatch, entrada, cargadores...). Se pueden mover, renombrar, borrar y crear. */
 if (!LD.bx) LD.bx = [['priv', 'p', ''], ['ac', 'd', ''], ['dc', 'd', ''], ['wash', 'b', 'Washing'], ['dispatch', 'n', 'Dispatch'], ['common', 'w', 'Oficina'], ['entry', 'y', 'Entrada']].filter(a => LD[a[0]]).map(a => ({ b: LD[a[0]].slice(), s: a[1], t: a[2] }));
 const STY = ['w', 'n', 'y', 'b', 'g', 'o', 'd', 'p', 'h', 'x'];
@@ -122,22 +129,41 @@ const stRect = (b, i, sel) => { const [x, y, w, h] = b, hor = w >= h;
     (hor ? '<line x1="' + (x + 4) + '" y1="' + (y + h / 2) + '" x2="' + (x + w - 4) + '" y2="' + (y + h / 2) + '"' : '<line x1="' + (x + w / 2) + '" y1="' + (y + 4) + '" x2="' + (x + w / 2) + '" y2="' + (y + h - 4) + '"') +
     ' stroke="#fff" stroke-width="1.6" stroke-dasharray="9 7"/></g>'; };
 const pieces = r => G[r] ? [G[r], ...(XS[r] || [])] : [];
-function dotXY(r, p) {
-  const g = G[r]; if (!g) return null;
-  const d = g[4], N = nPos(r), P = pieces(r), ax = d === 'y+' || d === 'y-' ? 3 : 2;
-  const L = P.map(q => q[ax]), tot = L.reduce((a, b) => a + b, 0) || 1;
-  let u = (p ? (p - 0.5) / N : 0.5) * tot, k = 0; while (k < P.length - 1 && u > L[k]) { u -= L[k]; k++; }
-  const [x, y, w, h] = P[k], t = Math.min(1, u / (L[k] || 1));
-  if (d === 'x+') return [x + t * w, y + h / 2];
-  if (d === 'x-') return [x + w - t * w, y + h / 2];
-  if (d === 'y+') return [x + w / 2, y + t * h];
-  if (d === 'y-') return [x + w / 2, y + h - t * h];
-  return [x + w / 2, y + h / 2];
+/* Cada fila se parte en bahías: posiciones a lo largo, fondos a lo ancho. */
+function rowDir(r) { const g = G[r]; return ['x+', 'x-', 'y+', 'y-'].includes(g[4]) ? g[4] : (g[2] >= g[3] ? 'x+' : 'y+'); }
+function cellsOf(r) {
+  if (!G[r] || !ROWS[r]) return [];
+  const d = rowDir(r), vert = d[0] === 'y', rev = d[1] === '-', N = nPos(r), F = fondoMax(r) || 1, P = pieces(r), flip = FS.has(r);
+  const L = P.map(q => vert ? q[3] : q[2]), tot = L.reduce((a, b) => a + b, 0) || 1;
+  const fl = L.map(l => Math.floor(N * l / tot)); let rem = N - fl.reduce((a, b) => a + b, 0);
+  L.map((l, i) => [N * l / tot - fl[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (rem > 0) { fl[i]++; rem--; } });
+  const out = []; let p = 1;
+  P.forEach((q, k) => { const [x, y, w, h] = q, cnt = fl[k];
+    for (let j = 0; j < cnt; j++, p++) { const t0 = j / cnt, t1 = (j + 1) / cnt;
+      for (let f = 1; f <= F; f++) { const i = flip ? F - f : f - 1, a0 = i / F;
+        const b = vert ? [x + a0 * w, rev ? y + h - t1 * h : y + t0 * h, w / F, h * (t1 - t0)] : [rev ? x + w - t1 * w : x + t0 * w, y + a0 * h, w * (t1 - t0), h / F];
+        out.push({ p, f, k, b, on: has(r, p, f) }); } } });
+  return out;
 }
+function dotXY(r, p, f) {
+  const g = G[r]; if (!g) return null;
+  if (!p) return [g[0] + g[2] / 2, g[1] + g[3] / 2];
+  const cs = cellsOf(r).filter(c => c.p === p); if (!cs.length) return [g[0] + g[2] / 2, g[1] + g[3] / 2];
+  const c = cs.find(c => c.f === f);
+  if (c) return [c.b[0] + c.b[2] / 2, c.b[1] + c.b[3] / 2];
+  const xs = cs.map(c => c.b[0] + c.b[2] / 2), ys = cs.map(c => c.b[1] + c.b[3] / 2);
+  return [xs.reduce((a, b) => a + b) / xs.length, ys.reduce((a, b) => a + b) / ys.length];
+}
+const cellOf = (r, p, f) => (p && f && cellsOf(r).find(c => c.p === p && c.f === f)) || null;
+function gridSvg(cs, k) { let s = '<g pointer-events="none">';
+  for (const c of cs) { if (c.k !== k) continue; const [x, y, w, h] = c.b;
+    s += c.on ? '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="0.7"/>'
+      : '<rect x="' + (x + 0.6) + '" y="' + (y + 0.6) + '" width="' + Math.max(0, w - 1.2) + '" height="' + Math.max(0, h - 1.2) + '" fill="#C9D1D9" stroke="#6B7C8D" stroke-width="0.7" stroke-dasharray="2 1.5"/>'; }
+  return s + '</g>'; }
 const areaOf = r => ROWS[r] ? ROWS[r].a : (r === 'C03' ? 'C' : r[0]);
 function svgMap(o) {
   o = o || {}; const hl = o.hl || '', hlSet = new Set(hl ? [hl] : []); if (hl === 'C02') hlSet.add('C03');
-  const lab = o.labels !== false, fs = o.fs || 15;
+  const lab = o.labels !== false, fs = o.fs || 15, CC = {};
   const vb = o.vb || [0, 0, Y.W, Y.H];
   let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb.join(' ') + '"' + (o.w ? ' width="' + o.w + '" height="' + Math.round(o.w * vb[3] / vb[2]) + '"' : '') + ' role="img" aria-label="' + esc(o.aria || tr('Mapa de la yarda')) + '">';
   s += '<rect x="0" y="0" width="' + Y.W + '" height="' + Y.H + '" fill="#C9D1D9"/>';
@@ -152,6 +178,7 @@ function svgMap(o) {
     const fill = of ? '#EEF1F4' : AC[a] || '#888';
     s += '<g data-row="' + (r === 'C03' && !o.edit ? 'C02' : r) + '" style="cursor:pointer"' + (dim ? ' opacity="0.45"' : '') + '>';
     s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="3" fill="' + fill + '"' + (of ? ' stroke="#6B7C8D" stroke-width="1.5" stroke-dasharray="5 3"' : '') + '/>';
+    if (!of && o.grid !== false) { CC[r] = CC[r] || cellsOf(r); s += gridSvg(CC[r], 0); }
     if (lab) { const vert = h > w * 1.6, txt = r === 'G09' ? 'G09 PRIVADO' : r, col = of ? '#4A5A6A' : ink(a), f = Math.min(fs, (vert ? w : h) * 0.8);
       if (f >= 7) s += '<text x="' + (x + w / 2) + '" y="' + (y + h / 2) + '" font-size="' + f + '" font-weight="800" fill="' + col + '" text-anchor="middle" dominant-baseline="central"' + (vert ? ' transform="rotate(-90 ' + (x + w / 2) + ' ' + (y + h / 2) + ')"' : '') + ' font-family="system-ui,sans-serif">' + esc(txt) + '</text>'; }
     s += '</g>';
@@ -160,6 +187,7 @@ function svgMap(o) {
   for (const r in XS) { if (!G[r] || HR.has(r)) continue; const a = areaOf(r), on = hlSet.has(r), dim = hl && !on, lab2 = lab;
     XS[r].forEach((q, i) => { const [x, y, w, h] = q, vert = h > w * 1.6, f = Math.min(fs, (vert ? w : h) * 0.8);
       s += '<g data-' + (o.edit ? 'seg="' + r + ':' + i : 'row="' + r) + '" style="cursor:pointer"' + (dim ? ' opacity="0.45"' : '') + '><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="3" fill="' + (AC[a] || '#888') + '"/>';
+      if (!(ROWS[r] && ROWS[r].t === 'O') && o.grid !== false) { CC[r] = CC[r] || cellsOf(r); s += gridSvg(CC[r], i + 1); }
       if (lab2 && f >= 7) s += '<text x="' + (x + w / 2) + '" y="' + (y + h / 2) + '" font-size="' + f + '" font-weight="800" fill="' + ink(a) + '" text-anchor="middle" dominant-baseline="central"' + (vert ? ' transform="rotate(-90 ' + (x + w / 2) + ' ' + (y + h / 2) + ')"' : '') + ' font-family="system-ui,sans-serif">' + esc(r) + '</text>';
       s += '</g>'; }); }
   LD.bx.forEach((x, i) => { if (x.s !== 'p') s += bxSvg(x, i, o.edit); });
@@ -168,6 +196,7 @@ function svgMap(o) {
     s += '<circle cx="' + m.x + '" cy="' + m.y + '" r="' + Math.max(14, m.r) + '" fill="#1D6FE8" fill-opacity="0.15" stroke="#1D6FE8" stroke-opacity="0.4"/>';
     s += '<circle cx="' + m.x + '" cy="' + m.y + '" r="10" fill="#1D6FE8" stroke="#fff" stroke-width="4"/>'; }
   if (o.cal) for (const c of o.cal) s += '<circle cx="' + c.x + '" cy="' + c.y + '" r="9" fill="#fff" stroke="#1D6FE8" stroke-width="4"/>';
+  if (o.cell) { const [x, y, w, h] = o.cell.b; s += '<rect x="' + (x - 1.5) + '" y="' + (y - 1.5) + '" width="' + (w + 3) + '" height="' + (h + 3) + '" fill="' + YEL + '" fill-opacity="0.55" stroke="' + NAVY + '" stroke-width="2.5"/>'; }
   if (o.dot) { const [cx, cy] = o.dot, R = o.dotR || 12;
     s += '<circle class="pulse" cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="' + YEL + '" stroke-width="5"/>';
     s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="' + YEL + '" stroke="' + NAVY + '" stroke-width="4"/>'; }
@@ -242,9 +271,9 @@ function result(q) {
     $('sD').textContent = nf === 1 ? tr('Un solo carro en esa posición') : tr('de') + ' ' + nf + ' · ' + (f === 1 ? tr('el más atrás (lejos del pasillo)') : f === nf ? tr('el más cerca del pasillo') : tr('en el medio'));
   } else { $('vD').textContent = '—'; $('sD').textContent = tr('Falta el fondo'); }
   $('rWarn').innerHTML = notes(r, p);
-  const pt = dotXY(r, p), vb = cropFor(r, pt);
+  const pt = dotXY(r, p, f), vb = cropFor(r, pt), cell = cellOf(r, p, f);
   if (HR.has(r)) { $('mini').innerHTML = '<p style="padding:16px;font-size:19px;font-weight:700">' + esc(tr('Esta fila ya no está en el mapa.')) + '</p>'; $('miniCap').textContent = ''; $('bigMap').onclick = () => go('#/map'); return; }
-  $('mini').innerHTML = svgMap({ hl: r, dot: pt, vb, fs: 16, dotR: 11, aria: tr('El punto amarillo es el carro') + ': ' + codeOf(r, p, f) });
+  $('mini').innerHTML = svgMap({ hl: r, dot: pt, cell, vb, fs: 16, dotR: 7, aria: tr('El punto amarillo es el carro') + ': ' + codeOf(r, p, f) });
   $('miniCap').textContent = tr('El punto amarillo es el carro');
   $('bigMap').onclick = () => go('#/map/' + codeOf(r, p, f));
 }
@@ -254,6 +283,7 @@ function notFound(q) {
   if (q.bad || !q.row) why = tr('Ese código no tiene el formato de la yarda.');
   else if (!ROWS[q.row]) why = tr('La fila') + ' ' + q.row + ' ' + tr('no existe.');
   else if (q.pos > nPos(q.row) || q.pos < 1) why = tr('La fila') + ' ' + q.row + ' ' + tr('solo tiene') + ' ' + nPos(q.row) + ' ' + tr('posiciones') + '.';
+  else if (!fondos(q.row, q.pos).length) why = tr('En') + ' ' + codeOf(q.row, q.pos) + ' ' + tr('no hay bahías.');
   else why = tr('En') + ' ' + codeOf(q.row, q.pos) + ' ' + tr('solo hay fondo') + ' ' + fondos(q.row, q.pos).join(', ').replace(/, (\d+)$/, ' ' + tr('y') + ' $1') + '.';
   $('nWhy').innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C93B3B" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><span>' + esc(why) + '</span>';
   const sg = suggest(q);
@@ -263,10 +293,10 @@ function notFound(q) {
 }
 let zoom = 1, mapTarget = null;
 function mapScreen(arg) {
-  let r = '', pt = null, title = tr('Mapa de la yarda');
-  if (arg) { const q = parse(arg); if (q && !q.bad && ROWS[q.row]) { r = q.row; if (q.pos && q.pos <= nPos(r)) pt = dotXY(r, q.pos); title = q.pos ? codeOf(r, q.pos, q.fon) : r; } }
+  let r = '', pt = null, cl = null, title = tr('Mapa de la yarda');
+  if (arg) { const q = parse(arg); if (q && !q.bad && ROWS[q.row]) { r = q.row; if (q.pos && q.pos <= nPos(r)) { pt = dotXY(r, q.pos, q.fon); cl = cellOf(r, q.pos, q.fon); } title = q.pos ? codeOf(r, q.pos, q.fon) : r; } }
   show('map', title);
-  mapTarget = { r, pt: pt || (r ? dotXY(r, 0) : null), dot: !!pt };
+  mapTarget = { r, pt: pt || (r ? dotXY(r, 0) : null), dot: !!pt, cell: cl };
   $('mapHead').textContent = r ? (tr('Fila') + ' ' + r + ' · ' + nPos(r) + ' ' + tr('posiciones') + ' · ' + fondoMax(r) + ' ' + tr(fondoMax(r) === 1 ? 'carro de fondo' : 'carros de fondo')) : tr('Toca una fila para ver su nombre.');
   if (r && HR.has(r)) { $('mapHead').textContent = r + ': ' + tr('Esta fila ya no está en el mapa.'); mapTarget = { r: '', pt: null, dot: false }; r = ''; }
   zoom = r ? 2.2 : 1; drawFull(true); gpsUI();
@@ -278,7 +308,7 @@ function drawFull(center) {
   if (ED.on) { const pu = w / Y.W; box.innerHTML = svgMap({ w, fs: 15, edit: true, sel: edBox(), hr: 13 / pu, ppu: pu, place: ED.place });
     const el = selEl(); if (el) el.style.touchAction = 'none'; const hh = $('edH'); if (hh) hh.style.touchAction = 'none'; box.style.touchAction = ED.place ? 'none' : '';
     if (center) centerMap(); return; }
-  box.innerHTML = svgMap({ hl: mapTarget.r, dot: mapTarget.dot ? mapTarget.pt : null, w, fs: 15, dotR: 12, me: GPS.me, cal: GPS.calibrating ? GPS.cal : null });
+  box.innerHTML = svgMap({ hl: mapTarget.r, dot: mapTarget.dot ? mapTarget.pt : null, cell: mapTarget.cell, w, fs: 15, dotR: 8, me: GPS.me, cal: GPS.calibrating ? GPS.cal : null });
   if (center) centerMap();
 }
 function centerMap() {
@@ -494,8 +524,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { sto
 
 /* ---------- Editar mapa: tocar, arrastrar y estirar con los dedos ---------- */
 const ED = { on: false, sel: null, undo: [], drag: null, place: null, mag: true, fine: false, tapBlock: 0 };
-const edSnap = () => JSON.stringify({ geo: G, st: LD.st, sr: [...SR], hr: [...HR], xs: XS, bx: LD.bx.map(x => (x.f ? { b: x.b, s: x.s, t: x.t, f: x.f } : { b: x.b, s: x.s, t: x.t })) });
-function edLoad(t) { const e = JSON.parse(t); for (const k in e.geo) G[k] = e.geo[k]; LD.st = e.st; SR = new Set(e.sr); HR = new Set(e.hr || []); XS = e.xs || {}; if (e.bx) LD.bx = e.bx; }
+const edSnap = () => JSON.stringify({ geo: G, rm: rowsSnap(), fs: [...FS], st: LD.st, sr: [...SR], hr: [...HR], xs: XS, bx: LD.bx.map(x => (x.f ? { b: x.b, s: x.s, t: x.t, f: x.f } : { b: x.b, s: x.s, t: x.t })) });
+function edLoad(t) { const e = JSON.parse(t); for (const k in G) if (!GEO0.has(k) && !(e.rm && e.rm[k])) delete G[k]; for (const k in e.geo) G[k] = e.geo[k]; applyRows(e.rm); FS = new Set(e.fs || []); LD.st = e.st; SR = new Set(e.sr); HR = new Set(e.hr || []); XS = e.xs || {}; if (e.bx) LD.bx = e.bx; }
 function edSave() { try { localStorage.setItem('ymapEd', edSnap()); } catch (e) {} }
 function edBox() { const s = ED.sel; if (!s) return null; return s.k === 'r' ? G[s.id] : s.k === 'p' ? (XS[s.id] || [])[s.i] : s.k === 'b' ? (LD.bx[s.i] || {}).b : LD.st[s.i]; }
 function selEl() { const s = ED.sel; if (!s) return null; const f = $('full');
@@ -518,7 +548,7 @@ function edUI() {
   const bar = $('edBar'); bar.hidden = !(ED.on && s && !ED.drag);
   if (bar.hidden) return;
   const isR = s.k === 'r', isB = s.k === 'b', d = isR ? G[s.id][4] : '';
-  $('tSeg').hidden = !isR; $('tDel').hidden = false; $('tName').hidden = $('tCol').hidden = !isB;
+  $('tSeg').hidden = !isR; $('tBay').hidden = !isR || SR.has(s.id) || !ROWS[s.id]; $('tDel').hidden = false; $('tName').hidden = $('tCol').hidden = !isB;
   $('tFlip').hidden = !isR || !DIRS[d]; $('tSR').hidden = !isR || !(ROWS[s.id] && ROWS[s.id].t === 'O');
   $('tSR').querySelector('b').textContent = isR && SR.has(s.id) ? tr('Fila') : tr('Calle');
   edBarPos();
@@ -589,6 +619,7 @@ function edUp(e) {
     if (kind === 'st' || kind === 'cl') { let b = D.nb; if (!b || Math.max(b[2], b[3]) < 20) b = [p[0] - 75, p[1] - SW / 2, 150, SW];
       if (kind === 'st') edDo(() => { LD.st.push(b.map(Math.round)); ED.sel = { k: 's', i: LD.st.length - 1 }; });
       else edDo(() => { LD.bx.push({ b: b.map(Math.round), s: 'x', t: '' }); ED.sel = { k: 'b', i: LD.bx.length - 1 }; }); return; }
+    if (kind === 'row') { newRow(p); return; }
     if (kind === 'hd') { edDo(() => { LD.bx.push({ b: [Math.round(p[0] - 50), Math.round(p[1] - 8), 100, 16], s: 'h', t: '' }); ED.sel = { k: 'b', i: LD.bx.length - 1 }; }); return; }
     const n = prompt(kind === 'bx' ? tr('Nombre del edificio u oficina (ej. Oficina 2)') : tr('Nombre de la zona (puede quedar vacío)'), ''); if (n == null) { drawFull(false); edUI(); return; }
     const W = kind === 'bx' ? 90 : 140, H = kind === 'bx' ? 50 : 90;
@@ -605,7 +636,8 @@ fullEl.addEventListener('scroll', () => { if (ED.on) edBarPos(); });
 /* barra flotante */
 $('tDel').onclick = () => { const s = ED.sel; if (!s) return;
   if (s.k === 'p') { edDo(() => { XS[s.id].splice(s.i, 1); if (!XS[s.id].length) delete XS[s.id]; ED.sel = null; }); return; }
-  if (s.k === 'r') { if (!confirm(tr('¿Quitar la fila') + ' ' + s.id + ' ' + tr('del mapa? Si alguien busca ese código, le saldrá que ya no está en el mapa.'))) return; edDo(() => { HR.add(s.id); ED.sel = null; }); return; }
+  if (s.k === 'r') { if (!ORIG[s.id]) { if (!confirm(tr('¿Borrar la fila') + ' ' + s.id + '? ' + tr('Era una fila nueva: se borra con todas sus bahías.'))) return; edDo(() => { delete ROWS[s.id]; delete G[s.id]; delete XS[s.id]; FS.delete(s.id); rebuildAll(); ED.sel = null; }); return; }
+    if (!confirm(tr('¿Quitar la fila') + ' ' + s.id + ' ' + tr('del mapa? Si alguien busca ese código, le saldrá que ya no está en el mapa.'))) return; edDo(() => { HR.add(s.id); ED.sel = null; }); return; }
   if (!confirm(tr('¿Borrar esto del mapa?'))) return; edDo(() => { (s.k === 'b' ? LD.bx : LD.st).splice(s.i, 1); ED.sel = null; }); };
 $('tSeg').onclick = () => { const s = ED.sel; if (!s || s.k !== 'r') return; const g = G[s.id], hor = g[4] !== 'y+' && g[4] !== 'y-';
   edDo(() => { const list = XS[s.id] = XS[s.id] || []; const last = list.length ? list[list.length - 1] : g, rev = g[4] === 'x-' || g[4] === 'y-';
@@ -627,6 +659,48 @@ $('tName').onclick = () => { const s = ED.sel; if (!s || s.k !== 'b') return; co
 $('tCol').onclick = () => { const s = ED.sel; if (!s || s.k !== 'b') return; edDo(() => { const x = LD.bx[s.i]; x.s = STY[(STY.indexOf(x.s) + 1) % STY.length]; }); };
 $('tFlip').onclick = () => { if (ED.sel && ED.sel.k === 'r') edDo(() => { const b = G[ED.sel.id]; b[4] = { 'x+': 'x-', 'x-': 'x+', 'y+': 'y-', 'y-': 'y+' }[b[4]] || b[4]; }); toast(tr('Posición 1') + ': ' + tr(DIRS[G[ED.sel.id][4]])); };
 $('tSR').onclick = () => { if (ED.sel && ED.sel.k === 'r') edDo(() => { const r = ED.sel.id; SR.has(r) ? SR.delete(r) : SR.add(r); }); };
+/* ---------- bahías de una fila ---------- */
+const BAY = { r: null };
+const countOn = r => ROWS[r].m.reduce((k, m) => k + m.toString(2).split('1').length - 1, 0);
+function bayDraw() {
+  const r = BAY.r; if (!r || !ROWS[r]) { $('bayM').hidden = true; return; }
+  const N = nPos(r), F = fondoMax(r) || 1, a = areaOf(r);
+  $('bayT').textContent = tr('Bahías de') + ' ' + r;
+  $('bayI').textContent = N + ' ' + tr('posiciones') + ' × ' + F + ' ' + tr('de fondo') + ' · ' + countOn(r) + ' ' + tr('lugares');
+  let h = '<table><thead><tr><th></th>';
+  for (let p = 1; p <= N; p++) h += '<th><button data-col="' + p + '" aria-label="' + esc(tr('Posición') + ' ' + p) + '">' + p2(p) + '</button></th>';
+  h += '</tr></thead><tbody>';
+  for (let f = 1; f <= F; f++) { h += '<tr><th>' + esc(tr('Fondo')) + ' ' + f + (f === 1 && F > 1 ? '<small>' + esc(tr('atrás')) + '</small>' : f === F && F > 1 ? '<small>' + esc(tr('pasillo')) + '</small>' : '') + '</th>';
+    for (let p = 1; p <= N; p++) { const on = has(r, p, f);
+      h += '<td><button data-cell="' + p + ':' + f + '" class="' + (on ? 'on' : 'off') + '" style="' + (on ? 'background:' + AC[a] + ';color:' + ink(a) : '') + '" aria-label="' + esc(codeOf(r, p, f) + ' ' + tr(on ? 'existe' : 'borrada')) + '">' + (on ? '✓' : '+') + '</button></td>'; }
+    h += '</tr>'; }
+  $('bayG').innerHTML = h + '</tbody></table>';
+  $('bPm').disabled = N <= 1; $('bFm').disabled = F <= 1;
+}
+function bayDo(f) { const r = BAY.r; edDo(() => { f(ROWS[r]); rebuildAll(); }); bayDraw(); }
+function bayOpen(r) { BAY.r = r; $('bayM').hidden = false; bayDraw(); }
+$('tBay').onclick = () => { if (ED.sel && ED.sel.k === 'r') bayOpen(ED.sel.id); };
+$('bayG').onclick = e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.cell) { const [p, f] = b.dataset.cell.split(':').map(Number); bayDo(R => { R.m[p - 1] ^= 1 << (f - 1); }); return; }
+  if (b.dataset.col) { const p = +b.dataset.col, F = fondoMax(BAY.r) || 1, full = (1 << F) - 1; bayDo(R => { R.m[p - 1] = R.m[p - 1] === full ? 0 : full; }); } };
+$('bPp').onclick = () => bayDo(R => { R.m.push((1 << Math.max(1, Math.max(...R.m.map(topBit)))) - 1); });
+$('bPm').onclick = () => { const r = BAY.r; if (nPos(r) <= 1) return; if (!confirm(tr('¿Quitar la última posición de') + ' ' + r + ' (' + p2(nPos(r)) + ')?')) return; bayDo(R => { R.m.pop(); }); };
+$('bFp').onclick = () => bayDo(R => { const F = Math.max(1, ...R.m.map(topBit)); R.m = R.m.map(m => m | (1 << F)); });
+$('bFm').onclick = () => { const r = BAY.r, F = fondoMax(r); if (F <= 1) return; if (!confirm(tr('¿Quitar el fondo') + ' ' + F + ' ' + tr('de todas las posiciones de') + ' ' + r + '?')) return; bayDo(R => { R.m = R.m.map(m => m & ~(1 << (F - 1))); }); };
+$('bFlip').onclick = () => { const r = BAY.r; edDo(() => { FS.has(r) ? FS.delete(r) : FS.add(r); }); bayDraw(); toast(tr('Fondo 1 cambió de lado. Míralo en el mapa.')); };
+$('bayOk').onclick = () => { $('bayM').hidden = true; };
+function newRow(p) {
+  const n = (prompt(tr('Nombre de la fila nueva (ej. E09)'), '') || '').trim().toUpperCase().replace(/^([A-G])(\d)$/, '$10$2');
+  if (!n) { drawFull(false); edUI(); return; }
+  if (!/^[A-G]\d{2}$/.test(n)) { alert(tr('El nombre debe ser una letra de la A a la G y dos números, ej. E09.')); drawFull(false); edUI(); return; }
+  if (ROWS[n] && !HR.has(n)) { alert(tr('Esa fila ya existe en el mapa.')); drawFull(false); edUI(); return; }
+  if (ROWS[n] && HR.has(n)) { if (confirm(tr('La fila') + ' ' + n + ' ' + tr('estaba borrada. ¿La vuelvo a poner aquí?'))) edDo(() => { HR.delete(n); const g = G[n]; g[0] = Math.round(p[0] - g[2] / 2); g[1] = Math.round(p[1] - g[3] / 2); ED.sel = { k: 'r', id: n }; }); else { drawFull(false); edUI(); } return; }
+  const N = parseInt(prompt(tr('¿Cuántas posiciones tiene?'), '10'), 10); if (!(N >= 1 && N <= 99)) { drawFull(false); edUI(); return; }
+  const F = parseInt(prompt(tr('¿Cuántos carros de fondo?'), '2'), 10); if (!(F >= 1 && F <= 31)) { drawFull(false); edUI(); return; }
+  const w = N * 12, h = Math.max(14, F * 22);
+  edDo(() => { ROWS[n] = { a: n[0], t: 'B', m: Array(N).fill((1 << F) - 1) }; G[n] = [Math.round(p[0] - w / 2), Math.round(p[1] - h / 2), w, h, 'x+']; rebuildAll(); ED.sel = { k: 'r', id: n }; });
+  toast(tr('Fila') + ' ' + n + ' ' + tr('creada. Arrástrala a su lugar.'));
+}
 /* ajuste fino */
 const edMv = (dx, dy) => () => { if (ED.sel) edDo(() => { const b = edBox(); b[0] += dx; b[1] += dy; }); };
 $('pU').onclick = edMv(0, -1); $('pD').onclick = edMv(0, 1); $('pL').onclick = edMv(-1, 0); $('pR').onclick = edMv(1, 0);
@@ -635,7 +709,7 @@ $('eUndo').onclick = () => { const t = ED.undo.pop(); if (!t) return; edLoad(t);
 $('eAdd').onclick = () => { $('edAddM').hidden = false; };
 $('eMore').onclick = () => { $('eMag').querySelector('b').textContent = tr('Imán') + ': ' + tr(ED.mag ? 'sí' : 'no'); $('eFine').querySelector('b').textContent = tr('Ajuste fino') + ': ' + tr(ED.fine ? 'sí' : 'no'); $('edMoreM').hidden = false; };
 document.querySelectorAll('.sheet').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.hidden = true; }));
-[['aSt', 'st'], ['aBx', 'bx'], ['aZn', 'zn'], ['aHd', 'hd'], ['aCl', 'cl']].forEach(([id, k]) => $(id).onclick = () => { $('edAddM').hidden = true; ED.place = k; ED.sel = null; drawFull(false); edUI(); });
+[['aSt', 'st'], ['aBx', 'bx'], ['aZn', 'zn'], ['aHd', 'hd'], ['aCl', 'cl'], ['aRow', 'row']].forEach(([id, k]) => $(id).onclick = () => { $('edAddM').hidden = true; ED.place = k; ED.sel = null; drawFull(false); edUI(); });
 $('eMag').onclick = () => { ED.mag = !ED.mag; $('edMoreM').hidden = true; toast(tr('Imán') + ': ' + tr(ED.mag ? 'sí' : 'no')); };
 $('eFine').onclick = () => { ED.fine = !ED.fine; $('edMoreM').hidden = true; edUI(); };
 $('eReset').onclick = () => { $('edMoreM').hidden = true; if (!confirm(tr('¿Volver al mapa original? Se borran tus cambios en este celular.'))) return; try { localStorage.removeItem('ymapEd'); } catch (e) {} location.reload(); };
@@ -644,7 +718,7 @@ function edEnter() { if (GPS.watch != null) stopTrack(); const box = $('full'), 
   ED.on = true; ED.sel = null; ED.undo = []; ED.place = null; edUI(); zoom = Math.max(zoom, 2); drawFull(false); centerOn(c); edUI(); toast(tr('Los cambios se guardan solo en este celular.')); }
 function edExit() { ED.on = false; ED.sel = null; ED.place = null; ED.drag = null; ['edAddM', 'edMoreM'].forEach(i => $(i).hidden = true); edUI(); drawFull(false); }
 $('eBtn').onclick = edEnter;
-$('eDone').onclick = edExit;
+$('eDone').onclick = () => { edExit(); $('ver').textContent = 'v' + VERSION + ' · ' + ALL.length + ' ' + tr('lugares'); };
 $('eCopy').onclick = async () => { const t = edSnap();
   try { await navigator.clipboard.writeText(t); toast(tr('Mapa copiado. Pégamelo en el chat para dejarlo fijo para todos.')); } catch (e) { prompt(tr('Copiar mapa'), t); } };
 window.addEventListener('hashchange', () => { if (ED.on) edExit(); });
