@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '2.2.1';
+const VERSION = '2.3.0';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -10,7 +10,7 @@ const NAVY = '#0F2A44', YEL = '#FFC727';
 /* ---------- idioma ---------- */
 const EN = {
   "🔒 Admin": "🔒 Admin", "🔓 Salir de admin": "🔓 Exit admin", "¿Salir de admin en este celular?": "Exit admin on this phone?", "Saliste de admin.": "You left admin mode.", "PIN de administrador": "Admin PIN", "PIN incorrecto.": "Wrong PIN.", "Eres admin: ya puedes editar el mapa.": "You are admin: you can now edit the map.",
-  "Bahías de": "Bays of", "Números de posición": "Position numbers", "¿Cuántas posiciones tiene": "How many positions does", "Escribe 20 para 1 al 20, o 20-1 si el 1 está del otro lado.": "Type 20 for 1 to 20, or 20-1 if number 1 is at the other end.", "Escríbelo así: 20 o 20-1": "Write it like this: 20 or 20-1", "Al quitar posiciones se borran sus bahías.": "Removing positions also removes their bays.", "Voltear números": "Flip numbers", "El 1 ahora está a la": "Number 1 is now on the", "El 1 ahora está": "Number 1 is now at the", "Escribe solo el número, ej. 20": "Just type the number, e.g. 20", "atrás": "back", "pasillo": "aisle", "existe": "exists", "borrada": "removed", "¿Quitar la última posición de": "Remove the last position of", "¿Quitar el fondo": "Remove depth", "de todas las posiciones de": "from every position of", "Fondo 1 cambió de lado. Míralo en el mapa.": "Depth 1 moved to the other side. Check it on the map.", "Nombre de la fila nueva (ej. E09)": "Name of the new row (e.g. E09)", "El nombre debe ser una letra de la A a la G y dos números, ej. E09.": "The name must be a letter from A to G and two numbers, e.g. E09.", "Esa fila ya existe en el mapa.": "That row is already on the map.", "estaba borrada. ¿La vuelvo a poner aquí?": "was removed. Put it back here?", "¿Cuántas posiciones tiene?": "How many positions does it have?", "¿Cuántos carros de fondo?": "How many cars deep?", "creada. Arrástrala a su lugar.": "created. Drag it into place.", "¿Borrar la fila": "Delete row", "Era una fila nueva: se borra con todas sus bahías.": "It was a new row: it is deleted with all its bays.", "no hay bahías.": "there are no bays.", "Fila nueva (con bahías)": "New row (with bays)", "Toca una bahía para quitarla o ponerla. Toca el número de arriba para toda la posición.": "Tap a bay to remove it or put it back. Tap the number on top for the whole position.", "Cambiar lado del fondo 1": "Switch side of depth 1",
+  "Bahías de": "Bays of", "Cargador DC": "DC charger", "Cargador AC": "AC charger", "Despacho": "Dispatch", "Oficina": "Office", "Common room": "Common room", "Baños": "Toilets", "Entrada": "Entrance", "Prohibido pasar": "No entry", "Extintor": "Fire extinguisher", "Ícono": "Icon", "Bloque de cargadores": "Charger block", "¿Cuántos cargadores y de qué tipo? (ej. 14 DC)": "How many chargers and what type? (e.g. 14 DC)", "Empieza en": "Starts at", "¿En qué número empieza este tramo de": "Which number does this section start at for", "Déjalo vacío para repartir solo.": "Leave it empty to share out automatically.", "¿Qué significa?": "What does it mean?", "Cargadores": "Chargers", "Leyenda": "Legend", "Calle": "Street", "Fila": "Row", "Números de posición": "Position numbers", "¿Cuántas posiciones tiene": "How many positions does", "Escribe 20 para 1 al 20, o 20-1 si el 1 está del otro lado.": "Type 20 for 1 to 20, or 20-1 if number 1 is at the other end.", "Escríbelo así: 20 o 20-1": "Write it like this: 20 or 20-1", "Al quitar posiciones se borran sus bahías.": "Removing positions also removes their bays.", "Voltear números": "Flip numbers", "El 1 ahora está a la": "Number 1 is now on the", "El 1 ahora está": "Number 1 is now at the", "Escribe solo el número, ej. 20": "Just type the number, e.g. 20", "atrás": "back", "pasillo": "aisle", "existe": "exists", "borrada": "removed", "¿Quitar la última posición de": "Remove the last position of", "¿Quitar el fondo": "Remove depth", "de todas las posiciones de": "from every position of", "Fondo 1 cambió de lado. Míralo en el mapa.": "Depth 1 moved to the other side. Check it on the map.", "Nombre de la fila nueva (ej. E09)": "Name of the new row (e.g. E09)", "El nombre debe ser una letra de la A a la G y dos números, ej. E09.": "The name must be a letter from A to G and two numbers, e.g. E09.", "Esa fila ya existe en el mapa.": "That row is already on the map.", "estaba borrada. ¿La vuelvo a poner aquí?": "was removed. Put it back here?", "¿Cuántas posiciones tiene?": "How many positions does it have?", "¿Cuántos carros de fondo?": "How many cars deep?", "creada. Arrástrala a su lugar.": "created. Drag it into place.", "¿Borrar la fila": "Delete row", "Era una fila nueva: se borra con todas sus bahías.": "It was a new row: it is deleted with all its bays.", "no hay bahías.": "there are no bays.", "Fila nueva (con bahías)": "New row (with bays)", "Toca una bahía para quitarla o ponerla. Toca el número de arriba para toda la posición.": "Tap a bay to remove it or put it back. Tap the number on top for the whole position.", "Cambiar lado del fondo 1": "Switch side of depth 1",
   'Volver': 'Back', '¿Dónde está el carro?': 'Where is the car?', '1. Escribe la ubicación': '1. Type the location',
   'Ejemplo:': 'Example:', '(está en la hoja del carro)': "(it's on the car's sheet)", 'BUSCAR': 'SEARCH',
   'Escanear con la cámara': 'Scan with the camera', '2. O toca un área': '2. Or tap an area', 'Ver mapa de toda la yarda': 'See the whole yard map',
@@ -109,7 +109,13 @@ if (!ALL.length) rebuildAll();
 /* Edificios y zonas (oficina, washing, dispatch, entrada, cargadores...). Se pueden mover, renombrar, borrar y crear. */
 if (!LD.bx) LD.bx = [['priv', 'p', ''], ['ac', 'd', ''], ['dc', 'd', ''], ['wash', 'b', 'Washing'], ['dispatch', 'n', 'Dispatch'], ['common', 'w', 'Oficina'], ['entry', 'y', 'Entrada']].filter(a => LD[a[0]]).map(a => ({ b: LD[a[0]].slice(), s: a[1], t: a[2] }));
 const STY = ['w', 'n', 'y', 'b', 'g', 'o', 'd', 'p', 'h', 'x'];
-function bxSvg(x, i, edit) { const [bx, by, bw, bh] = x.b, st = x.s; let s = '<g' + (edit ? ' data-bx="' + i + '"' : '') + '>';
+const ICN = { dc: ['⚡', 'Cargador DC'], ac: ['🔌', 'Cargador AC'], wash: ['🚿', 'Washing'], disp: ['🚚', 'Despacho'], off: ['🏢', 'Oficina'], com: ['☕', 'Common room'], wc: ['🚻', 'Baños'], ent: ['🚪', 'Entrada'], no: ['⛔', 'Prohibido pasar'], ext: ['🧯', 'Extintor'] };
+const bxName = x => x.s === 'i' ? (x.t || tr((ICN[x.k] || ['', ''])[1])) : x.s === 'z' ? '⚡ ' + (x.t || tr('Cargadores')) : (tr(x.t) || '');
+function bxSvg(x, i, edit) { const [bx, by, bw, bh] = x.b, st = x.s; let s = '<g' + (edit ? ' data-bx="' + i + '"' : '') + (st === 'i' || st === 'z' ? ' data-tip="' + esc(bxName(x)) + '" style="cursor:pointer"' : '') + '>';
+  if (st === 'i') { const R = Math.min(bw, bh) / 2, cx = bx + bw / 2, cy = by + bh / 2; // ícono redondo
+    return s + '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="#fff" stroke="' + NAVY + '" stroke-width="' + Math.max(1.5, R * 0.14) + '"/><text x="' + cx + '" y="' + (cy + R * 0.05) + '" font-size="' + R * 1.15 + '" text-anchor="middle" dominant-baseline="central">' + (ICN[x.k] || ['?'])[0] + '</text></g>'; }
+  if (st === 'z') { const hor = bw >= bh, f = Math.max(7, Math.min(13, (hor ? bh : bw) * 0.5)); // bloque de cargadores
+    return s + '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="3" fill="url(#hz)" stroke="' + NAVY + '" stroke-width="2"/><text x="' + (bx + bw / 2) + '" y="' + (by + bh / 2) + '" font-size="' + f + '" font-weight="900" fill="' + NAVY + '" text-anchor="middle" dominant-baseline="central" font-family="system-ui,sans-serif"' + (hor ? '' : ' transform="rotate(-90 ' + (bx + bw / 2) + ' ' + (by + bh / 2) + ')"') + ' paint-order="stroke" stroke="#FFE9A3" stroke-width="' + f * 0.25 + '">' + esc(bxName(x)) + '</text></g>'; }
   if (st === 'p') s += '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="6" fill="none" stroke="' + NAVY + '" stroke-width="3" stroke-dasharray="8 5"/>';
   else if (st === 'h') { s += '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="' + Math.min(bw, bh) / 2 + '" fill="#5E9E54" stroke="#3B6E33" stroke-width="2"/>'; // arbusto
     const n = Math.max(1, Math.round(Math.max(bw, bh) / Math.max(8, Math.min(bw, bh)))), hor = bw >= bh, rr = Math.min(bw, bh) * 0.32;
@@ -139,6 +145,8 @@ function cellsOf(r) {
   const L = P.map(q => vert ? q[3] : q[2]), tot = L.reduce((a, b) => a + b, 0) || 1;
   const fl = L.map(l => Math.floor(N * l / tot)); let rem = N - fl.reduce((a, b) => a + b, 0);
   L.map((l, i) => [N * l / tot - fl[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (rem > 0) { fl[i]++; rem--; } });
+  if (P.length > 1 && P.slice(1).every(q => q[4] > 0)) { const st = [1, ...P.slice(1).map(q => q[4])]; // cada tramo dice en qué número empieza
+    st.forEach((a, i) => { fl[i] = Math.max(0, Math.min(N + 1, i + 1 < st.length ? st[i + 1] : N + 1) - a); }); }
   const out = []; let p = 1;
   P.forEach((q, k) => { const [x, y, w, h] = q, cnt = fl[k];
     for (let j = 0; j < cnt; j++, p++) { const t0 = j / cnt, t1 = (j + 1) / cnt;
@@ -168,6 +176,7 @@ function svgMap(o) {
   const lab = o.labels !== false, fs = o.fs || 15, CC = {};
   const vb = o.vb || [0, 0, Y.W, Y.H];
   let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb.join(' ') + '"' + (o.w ? ' width="' + o.w + '" height="' + Math.round(o.w * vb[3] / vb[2]) + '"' : '') + ' role="img" aria-label="' + esc(o.aria || tr('Mapa de la yarda')) + '">';
+  s += '<defs><pattern id="hz" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="8" fill="#F7C727"/><rect x="4" width="4" height="8" fill="#FFE27A"/></pattern></defs>';
   s += '<rect x="0" y="0" width="' + Y.W + '" height="' + Y.H + '" fill="#C9D1D9"/>';
   // parqueadero privado
   LD.bx.forEach((x, i) => { if (x.s === 'p') s += bxSvg(x, i, o.edit); });
@@ -363,7 +372,7 @@ $('full').addEventListener('wheel', e => {
 $('zIn').onclick = () => setZoom(zoom * 1.5);
 $('zOut').onclick = () => setZoom(zoom / 1.5);
 $('zC').onclick = () => { zoom = mapTarget.r ? 2.2 : 1; sizeSvg(); centerMap(); };
-$('full').addEventListener('click', e => { if (Date.now() - pinched < 400) return; if (ED.on) return edTap(e); if (GPS.calibrating) return calTap(e); const g = e.target.closest('[data-row]'); if (g) go('#/map/' + g.dataset.row); });
+$('full').addEventListener('click', e => { if (Date.now() - pinched < 400) return; if (ED.on) return edTap(e); if (GPS.calibrating) return calTap(e); const tp = e.target.closest('[data-tip]'); if (tp) { toast(tp.dataset.tip); return; } const g = e.target.closest('[data-row]'); if (g) go('#/map/' + g.dataset.row); });
 $('mini').addEventListener('click', () => $('bigMap').click());
 function areaScreen(a) {
   const rs = Object.keys(ROWS).filter(r => ROWS[r].a === a);
@@ -537,7 +546,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { sto
 
 /* ---------- Editar mapa: tocar, arrastrar y estirar con los dedos ---------- */
 const ED = { on: false, sel: null, undo: [], drag: null, place: null, mag: true, fine: false, tapBlock: 0 };
-const edSnap = () => JSON.stringify({ geo: G, rm: rowsSnap(), fs: [...FS], st: LD.st, sr: [...SR], hr: [...HR], xs: XS, bx: LD.bx.map(x => (x.f ? { b: x.b, s: x.s, t: x.t, f: x.f } : { b: x.b, s: x.s, t: x.t })) });
+const edSnap = () => JSON.stringify({ geo: G, rm: rowsSnap(), fs: [...FS], st: LD.st, sr: [...SR], hr: [...HR], xs: XS, bx: LD.bx.map(x => { const o = { b: x.b, s: x.s, t: x.t }; if (x.f) o.f = x.f; if (x.k) o.k = x.k; return o; }) });
 function edLoad(t) { const e = JSON.parse(t); for (const k in G) if (!GEO0.has(k) && !(e.rm && e.rm[k])) delete G[k]; for (const k in e.geo) G[k] = e.geo[k]; applyRows(e.rm); FS = new Set(e.fs || []); LD.st = e.st; SR = new Set(e.sr); HR = new Set(e.hr || []); XS = e.xs || {}; if (e.bx) LD.bx = e.bx; }
 function edSave() { try { localStorage.setItem('ymapEd', edSnap()); } catch (e) {} }
 function edBox() { const s = ED.sel; if (!s) return null; return s.k === 'r' ? G[s.id] : s.k === 'p' ? (XS[s.id] || [])[s.i] : s.k === 'b' ? (LD.bx[s.i] || {}).b : LD.st[s.i]; }
@@ -546,7 +555,7 @@ function selEl() { const s = ED.sel; if (!s) return null; const f = $('full');
   return s.k === 'r' ? f.querySelector('[data-row="' + s.id + '"]') : f.querySelector(s.k === 'b' ? '[data-bx="' + s.i + '"]' : '[data-st="' + s.i + '"]'); }
 const ppu = () => $('full').scrollWidth / Y.W; // pixeles de pantalla por unidad del mapa
 function toPt(e) { const svg = $('full').querySelector('svg'), p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const m = p.matrixTransform(svg.getScreenCTM().inverse()); return [m.x, m.y]; }
-function edName(s) { if (s.k === 'p') return s.id + ' · ' + tr('tramo') + ' ' + (s.i + 2); return s.k === 'r' ? s.id + (SR.has(s.id) ? ' (' + tr('calle') + ')' : '') : s.k === 'b' ? (tr(LD.bx[s.i].t) || tr('Zona sin nombre')) : tr('Calle') + ' ' + (s.i + 1); }
+function edName(s) { if (s.k === 'p') return s.id + ' · ' + tr('tramo') + ' ' + (s.i + 2); return s.k === 'r' ? s.id + (SR.has(s.id) ? ' (' + tr('calle') + ')' : '') : s.k === 'b' ? (bxName(LD.bx[s.i]) || tr('Zona sin nombre')) : tr('Calle') + ' ' + (s.i + 1); }
 const DIRS = { 'x+': 'izquierda', 'x-': 'derecha', 'y+': 'arriba', 'y-': 'abajo' };
 function edUI() {
   document.body.classList.toggle('edmode', ED.on);
@@ -561,7 +570,7 @@ function edUI() {
   const bar = $('edBar'); bar.hidden = !(ED.on && s && !ED.drag);
   if (bar.hidden) return;
   const isR = s.k === 'r', isB = s.k === 'b', d = isR ? G[s.id][4] : '';
-  $('tSeg').hidden = !isR; $('tBay').hidden = !isR || SR.has(s.id) || !ROWS[s.id]; $('tDel').hidden = false; $('tName').hidden = $('tCol').hidden = !isB;
+  $('tSeg').hidden = !isR; $('tBay').hidden = !isR || SR.has(s.id) || !ROWS[s.id]; $('tDel').hidden = false; $('tName').hidden = !isB; $('tCol').hidden = !isB || ['i', 'z'].includes(LD.bx[s.i].s); $('tStart').hidden = s.k !== 'p';
   $('tFlip').hidden = !isR || !DIRS[d]; $('tSR').hidden = !isR || !(ROWS[s.id] && ROWS[s.id].t === 'O');
   $('tSR').querySelector('b').textContent = isR && SR.has(s.id) ? tr('Fila') : tr('Calle');
   edBarPos();
@@ -633,6 +642,9 @@ function edUp(e) {
       if (kind === 'st') edDo(() => { LD.st.push(b.map(Math.round)); ED.sel = { k: 's', i: LD.st.length - 1 }; });
       else edDo(() => { LD.bx.push({ b: b.map(Math.round), s: 'x', t: '' }); ED.sel = { k: 'b', i: LD.bx.length - 1 }; }); return; }
     if (kind === 'row') { newRow(p); return; }
+    if (kind.startsWith('ic:')) { edDo(() => { LD.bx.push({ b: [Math.round(p[0] - 12), Math.round(p[1] - 12), 24, 24], s: 'i', k: kind.slice(3), t: '' }); ED.sel = { k: 'b', i: LD.bx.length - 1 }; }); return; }
+    if (kind === 'chg') { const n = prompt(tr('¿Cuántos cargadores y de qué tipo? (ej. 14 DC)'), ''); if (n == null) { drawFull(false); edUI(); return; }
+      edDo(() => { LD.bx.push({ b: [Math.round(p[0] - 70), Math.round(p[1] - 16), 140, 32], s: 'z', t: n.trim().slice(0, 30) }); ED.sel = { k: 'b', i: LD.bx.length - 1 }; }); return; }
     if (kind === 'hd') { edDo(() => { LD.bx.push({ b: [Math.round(p[0] - 50), Math.round(p[1] - 8), 100, 16], s: 'h', t: '' }); ED.sel = { k: 'b', i: LD.bx.length - 1 }; }); return; }
     const n = prompt(kind === 'bx' ? tr('Nombre del edificio u oficina (ej. Oficina 2)') : tr('Nombre de la zona (puede quedar vacío)'), ''); if (n == null) { drawFull(false); edUI(); return; }
     const W = kind === 'bx' ? 90 : 140, H = kind === 'bx' ? 50 : 90;
@@ -664,6 +676,19 @@ $('tDup').onclick = () => { const s = ED.sel; if (!s) return; const b = edBox(),
   else if (s.k === 's') edDo(() => { LD.st.push(nb); ED.sel = { k: 's', i: LD.st.length - 1 }; });
   else if (s.k === 'p') edDo(() => { XS[s.id].push(nb); ED.sel = { k: 'p', id: s.id, i: XS[s.id].length - 1 }; });
   toast(tr('Copia lista. Arrástrala a su lugar.')); };
+/* íconos, inicio de tramo y leyenda */
+$('icG').innerHTML = Object.keys(ICN).map(k => '<button data-ic="' + k + '"><i>' + ICN[k][0] + '</i><span>' + esc(tr(ICN[k][1])) + '</span></button>').join('');
+$('aIc').onclick = () => { $('edAddM').hidden = true; $('edIcM').hidden = false; };
+$('icG').onclick = e => { const b = e.target.closest('[data-ic]'); if (!b) return; $('edIcM').hidden = true; ED.place = 'ic:' + b.dataset.ic; ED.sel = null; drawFull(false); edUI(); };
+$('tStart').onclick = () => { const s = ED.sel; if (!s || s.k !== 'p') return; const q = XS[s.id][s.i], cur = (cellsOf(s.id).find(c => c.k === s.i + 1) || {}).p || '';
+  const v = prompt(tr('¿En qué número empieza este tramo de') + ' ' + s.id + '? ' + tr('Déjalo vacío para repartir solo.'), q[4] || cur); if (v == null) return;
+  const n = parseInt(v, 10); edDo(() => { if (n > 0) q[4] = n; else q.length = 4; }); };
+$('zLeg').onclick = () => { const seen = new Set(), L = [];
+  for (const x of LD.bx) { const key = x.s === 'i' ? 'i:' + x.k : x.s; if (seen.has(key)) continue; seen.add(key);
+    if (x.s === 'i' && ICN[x.k]) L.push([ICN[x.k][0], tr(ICN[x.k][1])]); else if (x.s === 'z') L.push(['⚡', tr('Bloque de cargadores')]); else if (x.s === 'h') L.push(['🌳', tr('Arbusto')]); else if (x.s === 'x') L.push(['🚧', tr('Vía cerrada')]); }
+  L.push(['▬', tr('Calle (carros y personas)')]);
+  $('legL').innerHTML = L.map(([a, b]) => '<p style="display:flex;gap:12px;align-items:center;font-size:19px;font-weight:700;margin:10px 4px"><span style="font-size:26px;width:34px;text-align:center">' + a + '</span>' + esc(b) + '</p>').join('');
+  $('legM').hidden = false; };
 $('eRest').onclick = () => { $('edMoreM').hidden = true; if (!HR.size) { toast(tr('No hay filas borradas.')); return; }
   if (!confirm(tr('¿Volver a poner estas filas en el mapa?') + ' ' + [...HR].join(', '))) return; edDo(() => { HR.clear(); }); };
 $('tRot').onclick = () => { if (ED.sel) edDo(() => { const b = edBox(), cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2; [b[2], b[3]] = [b[3], b[2]]; b[0] = Math.round(cx - b[2] / 2); b[1] = Math.round(cy - b[3] / 2);
@@ -732,7 +757,7 @@ $('eUndo').onclick = () => { const t = ED.undo.pop(); if (!t) return; edLoad(t);
 $('eAdd').onclick = () => { $('edAddM').hidden = false; };
 $('eMore').onclick = () => { $('eMag').querySelector('b').textContent = tr('Imán') + ': ' + tr(ED.mag ? 'sí' : 'no'); $('eFine').querySelector('b').textContent = tr('Ajuste fino') + ': ' + tr(ED.fine ? 'sí' : 'no'); $('edMoreM').hidden = false; };
 document.querySelectorAll('.sheet').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.hidden = true; }));
-[['aSt', 'st'], ['aBx', 'bx'], ['aZn', 'zn'], ['aHd', 'hd'], ['aCl', 'cl'], ['aRow', 'row']].forEach(([id, k]) => $(id).onclick = () => { $('edAddM').hidden = true; ED.place = k; ED.sel = null; drawFull(false); edUI(); });
+[['aSt', 'st'], ['aBx', 'bx'], ['aZn', 'zn'], ['aHd', 'hd'], ['aCl', 'cl'], ['aRow', 'row'], ['aChg', 'chg']].forEach(([id, k]) => $(id).onclick = () => { $('edAddM').hidden = true; ED.place = k; ED.sel = null; drawFull(false); edUI(); });
 $('eMag').onclick = () => { ED.mag = !ED.mag; $('edMoreM').hidden = true; toast(tr('Imán') + ': ' + tr(ED.mag ? 'sí' : 'no')); };
 $('eFine').onclick = () => { ED.fine = !ED.fine; $('edMoreM').hidden = true; edUI(); };
 $('eReset').onclick = () => { $('edMoreM').hidden = true; if (!confirm(tr('¿Volver al mapa original? Se borran tus cambios en este celular.'))) return; try { localStorage.removeItem('ymapEd'); } catch (e) {} location.reload(); };
