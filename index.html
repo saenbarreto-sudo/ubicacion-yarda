@@ -164,7 +164,7 @@ h2{font-size:30px;line-height:1.1;margin:6px 0 14px;font-weight:800}
 <section class="scr" id="s-map" hidden>
   <div id="mapHead" style="font-size:19px;font-weight:700;margin-bottom:8px"></div>
   <div id="full" role="region" aria-label="Mapa"></div>
-  <div class="zoom"><button id="zOut" aria-label="Alejar">−</button><button id="zC" class="c"><span data-t="Centrar">Centrar</span></button><button id="zIn" aria-label="Acercar">+</button></div>
+  <div class="zoom"><button id="zOut" aria-label="Alejar">−</button><button id="zC" class="c"><span data-t="Centrar">Centrar</span></button><button id="zIn" aria-label="Acercar">+</button><button id="zLeg" aria-label="Leyenda">ℹ️</button></div>
   <div class="gps"><button id="gMe" class="big n"><span>Mi ubicación</span></button><button id="gCal" class="big w"><span data-t="Calibrar GPS">Calibrar GPS</span></button></div>
   <p class="cap" id="gInfo"></p>
   <div id="calP" class="warn" hidden><div style="flex:1"><b data-t="CALIBRAR">CALIBRAR</b><p id="calS" style="margin:6px 0 10px"></p>
@@ -194,15 +194,18 @@ h2{font-size:30px;line-height:1.1;margin:6px 0 14px;font-weight:800}
 <div id="edBar" class="edo" hidden>
   <button id="tDel" aria-label="Borrar">🗑<b data-t="Borrar">Borrar</b></button><button id="tDup" aria-label="Copiar">📄<b data-t="Copiar">Copiar</b></button><button id="tRot" aria-label="Girar">🔄<b data-t="Girar">Girar</b></button>
   <button id="tName" aria-label="Nombre">✏️<b data-t="Nombre">Nombre</b></button><button id="tCol" aria-label="Color">🎨<b data-t="Color">Color</b></button>
-  <button id="tFlip" aria-label="Posición 1">↔️<b data-t="Pos. 1">Pos. 1</b></button><button id="tSR">🛣<b>Calle</b></button><button id="tBay" aria-label="Bahías">▦<b data-t="Bahías">Bahías</b></button><button id="tSeg" aria-label="Tramo">➕<b data-t="Tramo">Tramo</b></button>
+  <button id="tFlip" aria-label="Posición 1">↔️<b data-t="Pos. 1">Pos. 1</b></button><button id="tStart" aria-label="Empieza en">🔢<b data-t="Empieza en">Empieza en</b></button><button id="tSR">🛣<b>Calle</b></button><button id="tBay" aria-label="Bahías">▦<b data-t="Bahías">Bahías</b></button><button id="tSeg" aria-label="Tramo">➕<b data-t="Tramo">Tramo</b></button>
 </div>
 <div id="edPad" class="edo" hidden><span></span><button id="pU" aria-label="Arriba">↑</button><span></span><button id="pL" aria-label="Izquierda">←</button><button id="pD" aria-label="Abajo">↓</button><button id="pR" aria-label="Derecha">→</button></div>
 <div id="edBot" class="edo" hidden><button id="eUndo">↩️ <span data-t="Deshacer">Deshacer</span></button><button id="eCopy">📋 <span data-t="Copiar mapa">Copiar mapa</span></button><button id="eMore" aria-label="Más">⋯</button><span class="sp"></span><button id="eAdd" aria-label="Agregar">+</button></div>
-<div id="edAddM" class="sheet" hidden><div><h3 data-t="Agregar">Agregar</h3>
+<div id="edAddM" class="sheet" hidden><div style="max-height:88vh;overflow:auto"><h3 data-t="Agregar">Agregar</h3>
   <button id="aSt"><i>🛣</i><span data-t="Calle">Calle</span></button><button id="aBx"><i>🏢</i><span data-t="Oficina o edificio">Oficina o edificio</span></button><button id="aZn"><i>⬚</i><span data-t="Zona">Zona</span></button>
   <button id="aHd"><i>🌳</i><span data-t="Arbusto">Arbusto</span></button><button id="aCl"><i>🚧</i><span data-t="Vía cerrada">Vía cerrada</span></button>
+  <button id="aIc"><i>📍</i><span data-t="Ícono">Ícono</span></button><button id="aChg"><i>⚡</i><span data-t="Bloque de cargadores">Bloque de cargadores</span></button>
   <button id="aRow"><i>▦</i><span data-t="Fila nueva (con bahías)">Fila nueva (con bahías)</span></button>
   <button class="x" data-close><span data-t="Cancelar">Cancelar</span></button></div></div>
+<div id="edIcM" class="sheet" hidden><div style="max-height:88vh;overflow:auto"><h3 data-t="Ícono">Ícono</h3><div id="icG"></div><button class="x" data-close><span data-t="Cancelar">Cancelar</span></button></div></div>
+<div id="legM" class="sheet" hidden><div><h3 data-t="¿Qué significa?">¿Qué significa?</h3><div id="legL"></div><button class="x" data-close><span data-t="Listo">Listo</span></button></div></div>
 <div id="bayM" class="sheet" hidden><div>
   <h3 id="bayT">Bahías</h3><p id="bayI" class="bayI"></p>
   <p class="bayH" data-t="Toca una bahía para quitarla o ponerla. Toca el número de arriba para toda la posición.">Toca una bahía para quitarla o ponerla. Toca el número de arriba para toda la posición.</p>
