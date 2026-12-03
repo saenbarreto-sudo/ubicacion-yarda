@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '2.0.0';
+const VERSION = '2.1.0';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -9,6 +9,7 @@ const NAVY = '#0F2A44', YEL = '#FFC727';
 
 /* ---------- idioma ---------- */
 const EN = {
+  "🔒 Admin": "🔒 Admin", "🔓 Salir de admin": "🔓 Exit admin", "¿Salir de admin en este celular?": "Exit admin on this phone?", "Saliste de admin.": "You left admin mode.", "PIN de administrador": "Admin PIN", "PIN incorrecto.": "Wrong PIN.", "Eres admin: ya puedes editar el mapa.": "You are admin: you can now edit the map.",
   "Bahías de": "Bays of", "atrás": "back", "pasillo": "aisle", "existe": "exists", "borrada": "removed", "¿Quitar la última posición de": "Remove the last position of", "¿Quitar el fondo": "Remove depth", "de todas las posiciones de": "from every position of", "Fondo 1 cambió de lado. Míralo en el mapa.": "Depth 1 moved to the other side. Check it on the map.", "Nombre de la fila nueva (ej. E09)": "Name of the new row (e.g. E09)", "El nombre debe ser una letra de la A a la G y dos números, ej. E09.": "The name must be a letter from A to G and two numbers, e.g. E09.", "Esa fila ya existe en el mapa.": "That row is already on the map.", "estaba borrada. ¿La vuelvo a poner aquí?": "was removed. Put it back here?", "¿Cuántas posiciones tiene?": "How many positions does it have?", "¿Cuántos carros de fondo?": "How many cars deep?", "creada. Arrástrala a su lugar.": "created. Drag it into place.", "¿Borrar la fila": "Delete row", "Era una fila nueva: se borra con todas sus bahías.": "It was a new row: it is deleted with all its bays.", "no hay bahías.": "there are no bays.", "Fila nueva (con bahías)": "New row (with bays)", "Toca una bahía para quitarla o ponerla. Toca el número de arriba para toda la posición.": "Tap a bay to remove it or put it back. Tap the number on top for the whole position.", "Cambiar lado del fondo 1": "Switch side of depth 1",
   'Volver': 'Back', '¿Dónde está el carro?': 'Where is the car?', '1. Escribe la ubicación': '1. Type the location',
   'Ejemplo:': 'Example:', '(está en la hoja del carro)': "(it's on the car's sheet)", 'BUSCAR': 'SEARCH',
@@ -45,6 +46,7 @@ function applyLang() {
   document.querySelectorAll('[data-t]').forEach(n => { n.textContent = tr(n.dataset.t); });
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
   $('back').setAttribute('aria-label', tr('Volver'));
+  $('admBtn').textContent = localStorage.getItem('yAdm') ? tr('🔓 Salir de admin') : tr('🔒 Admin');
   route();
 }
 document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem('yl', lang); } catch (e) {} applyLang(); });
@@ -537,7 +539,7 @@ function edName(s) { if (s.k === 'p') return s.id + ' · ' + tr('tramo') + ' ' +
 const DIRS = { 'x+': 'izquierda', 'x-': 'derecha', 'y+': 'arriba', 'y-': 'abajo' };
 function edUI() {
   document.body.classList.toggle('edmode', ED.on);
-  $('eBtn').hidden = ED.on;
+  $('eBtn').hidden = ED.on || !ADM.on;
   ['edTop', 'edBot'].forEach(i => $(i).hidden = !ED.on);
   const s = ED.sel, b = edBox();
   $('eUndo').disabled = !ED.undo.length;
@@ -717,13 +719,23 @@ $('edHint').onclick = () => { ED.place = null; edUI(); };
 function edEnter() { if (GPS.watch != null) stopTrack(); const box = $('full'), sc = ppu(), c = [(box.scrollLeft + box.clientWidth / 2) / sc, (box.scrollTop + box.clientHeight / 2) / sc];
   ED.on = true; ED.sel = null; ED.undo = []; ED.place = null; edUI(); zoom = Math.max(zoom, 2); drawFull(false); centerOn(c); edUI(); toast(tr('Los cambios se guardan solo en este celular.')); }
 function edExit() { ED.on = false; ED.sel = null; ED.place = null; ED.drag = null; ['edAddM', 'edMoreM'].forEach(i => $(i).hidden = true); edUI(); drawFull(false); }
-$('eBtn').onclick = edEnter;
+$('eBtn').onclick = () => { if (ADM.on) edEnter(); };
+/* ---------- administrador: solo con el PIN se puede editar el mapa ---------- */
+const ADM = { on: false, h: '899b9a314067a23557b5db9b87d3e599e2f3200bd69b6cdc6dcf08f8b8e40e2e' };
+try { ADM.on = localStorage.getItem('yAdm') === ADM.h; } catch (e) {}
+const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(x => x.toString(16).padStart(2, '0')).join('');
+function admUI() { $('admBtn').textContent = ADM.on ? tr('🔓 Salir de admin') : tr('🔒 Admin'); edUI(); }
+$('admBtn').onclick = async () => {
+  if (ADM.on) { if (!confirm(tr('¿Salir de admin en este celular?'))) return; ADM.on = false; try { localStorage.removeItem('yAdm'); } catch (e) {} if (ED.on) edExit(); admUI(); toast(tr('Saliste de admin.')); return; }
+  const p = prompt(tr('PIN de administrador'), ''); if (p == null) return;
+  if (await sha(p.trim()) !== ADM.h) { toast(tr('PIN incorrecto.')); return; }
+  ADM.on = true; try { localStorage.setItem('yAdm', ADM.h); } catch (e) {} admUI(); toast(tr('Eres admin: ya puedes editar el mapa.')); };
 $('eDone').onclick = () => { edExit(); $('ver').textContent = 'v' + VERSION + ' · ' + ALL.length + ' ' + tr('lugares'); };
 $('eCopy').onclick = async () => { const t = edSnap();
   try { await navigator.clipboard.writeText(t); toast(tr('Mapa copiado. Pégamelo en el chat para dejarlo fijo para todos.')); } catch (e) { prompt(tr('Copiar mapa'), t); } };
 window.addEventListener('hashchange', () => { if (ED.on) edExit(); });
 window.addEventListener('resize', () => { if (ED.on) edBarPos(); });
-edUI();
+admUI();
 
 /* ---------- arranque ---------- */
 $('ver').textContent = 'v' + VERSION + ' · ' + ALL.length + ' ' + tr('lugares');
