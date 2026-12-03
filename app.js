@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '2.2.0';
+const VERSION = '2.2.1';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -10,7 +10,7 @@ const NAVY = '#0F2A44', YEL = '#FFC727';
 /* ---------- idioma ---------- */
 const EN = {
   "🔒 Admin": "🔒 Admin", "🔓 Salir de admin": "🔓 Exit admin", "¿Salir de admin en este celular?": "Exit admin on this phone?", "Saliste de admin.": "You left admin mode.", "PIN de administrador": "Admin PIN", "PIN incorrecto.": "Wrong PIN.", "Eres admin: ya puedes editar el mapa.": "You are admin: you can now edit the map.",
-  "Bahías de": "Bays of", "Números de posición": "Position numbers", "¿Cuántas posiciones tiene": "How many positions does", "Escribe 20 para 1 al 20, o 20-1 si el 1 está del otro lado.": "Type 20 for 1 to 20, or 20-1 if number 1 is at the other end.", "Escríbelo así: 20 o 20-1": "Write it like this: 20 or 20-1", "Al quitar posiciones se borran sus bahías.": "Removing positions also removes their bays.", "atrás": "back", "pasillo": "aisle", "existe": "exists", "borrada": "removed", "¿Quitar la última posición de": "Remove the last position of", "¿Quitar el fondo": "Remove depth", "de todas las posiciones de": "from every position of", "Fondo 1 cambió de lado. Míralo en el mapa.": "Depth 1 moved to the other side. Check it on the map.", "Nombre de la fila nueva (ej. E09)": "Name of the new row (e.g. E09)", "El nombre debe ser una letra de la A a la G y dos números, ej. E09.": "The name must be a letter from A to G and two numbers, e.g. E09.", "Esa fila ya existe en el mapa.": "That row is already on the map.", "estaba borrada. ¿La vuelvo a poner aquí?": "was removed. Put it back here?", "¿Cuántas posiciones tiene?": "How many positions does it have?", "¿Cuántos carros de fondo?": "How many cars deep?", "creada. Arrástrala a su lugar.": "created. Drag it into place.", "¿Borrar la fila": "Delete row", "Era una fila nueva: se borra con todas sus bahías.": "It was a new row: it is deleted with all its bays.", "no hay bahías.": "there are no bays.", "Fila nueva (con bahías)": "New row (with bays)", "Toca una bahía para quitarla o ponerla. Toca el número de arriba para toda la posición.": "Tap a bay to remove it or put it back. Tap the number on top for the whole position.", "Cambiar lado del fondo 1": "Switch side of depth 1",
+  "Bahías de": "Bays of", "Números de posición": "Position numbers", "¿Cuántas posiciones tiene": "How many positions does", "Escribe 20 para 1 al 20, o 20-1 si el 1 está del otro lado.": "Type 20 for 1 to 20, or 20-1 if number 1 is at the other end.", "Escríbelo así: 20 o 20-1": "Write it like this: 20 or 20-1", "Al quitar posiciones se borran sus bahías.": "Removing positions also removes their bays.", "Voltear números": "Flip numbers", "El 1 ahora está a la": "Number 1 is now on the", "El 1 ahora está": "Number 1 is now at the", "Escribe solo el número, ej. 20": "Just type the number, e.g. 20", "atrás": "back", "pasillo": "aisle", "existe": "exists", "borrada": "removed", "¿Quitar la última posición de": "Remove the last position of", "¿Quitar el fondo": "Remove depth", "de todas las posiciones de": "from every position of", "Fondo 1 cambió de lado. Míralo en el mapa.": "Depth 1 moved to the other side. Check it on the map.", "Nombre de la fila nueva (ej. E09)": "Name of the new row (e.g. E09)", "El nombre debe ser una letra de la A a la G y dos números, ej. E09.": "The name must be a letter from A to G and two numbers, e.g. E09.", "Esa fila ya existe en el mapa.": "That row is already on the map.", "estaba borrada. ¿La vuelvo a poner aquí?": "was removed. Put it back here?", "¿Cuántas posiciones tiene?": "How many positions does it have?", "¿Cuántos carros de fondo?": "How many cars deep?", "creada. Arrástrala a su lugar.": "created. Drag it into place.", "¿Borrar la fila": "Delete row", "Era una fila nueva: se borra con todas sus bahías.": "It was a new row: it is deleted with all its bays.", "no hay bahías.": "there are no bays.", "Fila nueva (con bahías)": "New row (with bays)", "Toca una bahía para quitarla o ponerla. Toca el número de arriba para toda la posición.": "Tap a bay to remove it or put it back. Tap the number on top for the whole position.", "Cambiar lado del fondo 1": "Switch side of depth 1",
   'Volver': 'Back', '¿Dónde está el carro?': 'Where is the car?', '1. Escribe la ubicación': '1. Type the location',
   'Ejemplo:': 'Example:', '(está en la hoja del carro)': "(it's on the car's sheet)", 'BUSCAR': 'SEARCH',
   'Escanear con la cámara': 'Scan with the camera', '2. O toca un área': '2. Or tap an area', 'Ver mapa de toda la yarda': 'See the whole yard map',
@@ -702,15 +702,16 @@ $('bFp').onclick = () => bayDo(R => { const F = Math.max(1, ...R.m.map(topBit));
 $('bFm').onclick = () => { const r = BAY.r, F = fondoMax(r); if (F <= 1) return; if (!confirm(tr('¿Quitar el fondo') + ' ' + F + ' ' + tr('de todas las posiciones de') + ' ' + r + '?')) return; bayDo(R => { R.m = R.m.map(m => m & ~(1 << (F - 1))); }); };
 $('bFlip').onclick = () => { const r = BAY.r; edDo(() => { FS.has(r) ? FS.delete(r) : FS.add(r); }); bayDraw(); toast(tr('Fondo 1 cambió de lado. Míralo en el mapa.')); };
 $('bayOk').onclick = () => { $('bayM').hidden = true; };
-$('bNum').onclick = () => { const r = BAY.r; if (!r || !ROWS[r]) return; const N0 = nPos(r), d0 = rowDir(r), rev0 = d0[1] === '-';
-  const v = prompt(tr('¿Cuántas posiciones tiene') + ' ' + r + '? ' + tr('Escribe 20 para 1 al 20, o 20-1 si el 1 está del otro lado.'), rev0 ? N0 + '-1' : String(N0)); if (v == null) return;
-  const t = v.trim().replace(/\s/g, ''), m = t.match(/^1[-–](\d+)$/) || t.match(/^(\d+)[-–]1$/) || t.match(/^(\d+)$/);
-  const N = m ? +m[1] : 0; if (!N || N > 300) { toast(tr('Escríbelo así: 20 o 20-1')); return; }
-  const flip = /^(\d+)[-–]1$/.test(t) && N > 1 ? !rev0 : (/^1[-–]/.test(t) ? rev0 : false);
+$('bNum').onclick = () => { const r = BAY.r; if (!r || !ROWS[r]) return; const N0 = nPos(r);
+  const v = prompt(tr('¿Cuántas posiciones tiene') + ' ' + r + '?', String(N0)); if (v == null) return;
+  const N = /^\d+$/.test(v.trim()) ? +v.trim() : 0; if (!N || N > 300) { toast(tr('Escribe solo el número, ej. 20')); return; }
+  if (N === N0) return;
   if (N < N0 && !confirm(tr('Al quitar posiciones se borran sus bahías.') + ' ' + r + ': ' + N0 + ' → ' + N)) return;
   bayDo(R => { const F = Math.max(1, ...R.m.map(topBit)); while (R.m.length < N) R.m.push((1 << F) - 1); R.m.length = N; });
-  if (flip) edDo(() => { const g = G[r]; g[4] = { 'x+': 'x-', 'x-': 'x+', 'y+': 'y-', 'y-': 'y+' }[rowDir(r)]; });
-  bayDraw(); drawFull(false); toast(r + ': ' + (rowDir(r)[1] === '-' ? N + ' → 1' : '1 → ' + N)); };
+  drawFull(false); toast(r + ': 1 → ' + N); };
+$('bRev').onclick = () => { const r = BAY.r; if (!r || !G[r]) return; // el 1 pasa al otro lado de la fila
+  edDo(() => { G[r][4] = { 'x+': 'x-', 'x-': 'x+', 'y+': 'y-', 'y-': 'y+' }[rowDir(r)]; });
+  bayDraw(); drawFull(false); const d = rowDir(r); toast(r + ': ' + (d[0] === 'x' ? tr('El 1 ahora está a la') : tr('El 1 ahora está')) + ' ' + tr(DIRS[d])); };
 function newRow(p) {
   const n = (prompt(tr('Nombre de la fila nueva (ej. E09)'), '') || '').trim().toUpperCase().replace(/^([A-G])(\d)$/, '$10$2');
   if (!n) { drawFull(false); edUI(); return; }
