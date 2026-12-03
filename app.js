@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '2.1.0';
+const VERSION = '2.1.1';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -241,7 +241,7 @@ $('back').onclick = () => { let nav = false; try { nav = !!sessionStorage.getIte
 window.addEventListener('hashchange', () => { try { sessionStorage.setItem('yNav', '1'); } catch (e) {} route(); });
 
 function home() {
-  show('home');
+  show('home'); $('clr').hidden = !$('code').value;
   $('areas').innerHTML = ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map(a => '<button style="background:' + AC[a] + ';color:' + ink(a) + '" data-area="' + a + '" aria-label="' + esc(tr('Área') + ' ' + a) + '">' + a + '</button>').join('')
     + '<button class="priv" style="background:' + AC.Privado + '" data-area="Privado">' + esc(tr('PRIVADO')) + '<small>G09</small></button>';
 }
@@ -385,13 +385,16 @@ function search(v) {
   go('#/c/' + encodeURIComponent(q.bad ? q.raw : (q.pos ? codeOf(q.row, q.pos, q.fon) : q.row)));
 }
 $('f').onsubmit = e => { e.preventDefault(); $('code').blur(); search($('code').value); };
+const clrUI = () => { $('clr').hidden = !$('code').value; };
+$('code').addEventListener('input', clrUI);
+$('clr').onclick = () => { $('code').value = ''; clrUI(); $('code').focus(); };
 document.body.addEventListener('click', e => {
   const b = e.target.closest('[data-area],[data-go]'); if (!b) return;
   if (b.dataset.area) go('#/area/' + b.dataset.area);
   else { const g = b.dataset.go; go(g.startsWith('#') ? g : '#/c/' + g); }
 });
 $('seeMap').onclick = () => go('#/map');
-$('again').onclick = () => { $('code').value = ''; go('#/'); setTimeout(() => $('code').focus(), 50); };
+$('again').onclick = () => { $('code').value = ''; clrUI(); go('#/'); setTimeout(() => $('code').focus(), 50); };
 $('retry').onclick = () => { go('#/'); setTimeout(() => { $('code').focus(); $('code').select(); }, 50); };
 window.addEventListener('resize', () => { if (!$('s-map').hidden) drawFull(true); });
 
@@ -491,7 +494,7 @@ function onCode(text) {
   const c = findIn(text);
   if (!c) { $('camS').textContent = tr('No encontré un código de ubicación en:') + ' ' + String(text).slice(0, 40); return; }
   try { navigator.vibrate && navigator.vibrate(80); } catch (e) {}
-  stopScan(); $('cam').hidden = true; $('code').value = c; search(c);
+  stopScan(); $('cam').hidden = true; $('code').value = c; clrUI(); search(c);
 }
 async function startScan() {
   const v = $('camv'); $('camS').textContent = tr('Abriendo cámara…'); $('cam').hidden = false;
