@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '2.7.1';
+const VERSION = '2.7.2';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -128,9 +128,15 @@ function bxSvg(x, i, edit) { const [bx, by, bw, bh] = x.b, st = x.s; let s = '<g
   if (st === 'z') { const hor = bw >= bh, f = Math.max(7, Math.min(13, (hor ? bh : bw) * 0.5)); // bloque de cargadores
     return s + '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="3" fill="url(#hz)" stroke="' + NAVY + '" stroke-width="2"/><text x="' + (bx + bw / 2) + '" y="' + (by + bh / 2) + '" font-size="' + f + '" font-weight="900" fill="' + NAVY + '" text-anchor="middle" dominant-baseline="central" font-family="system-ui,sans-serif"' + (hor ? '' : ' transform="rotate(-90 ' + (bx + bw / 2) + ' ' + (by + bh / 2) + ')"') + ' paint-order="stroke" stroke="#FFE9A3" stroke-width="' + f * 0.25 + '">' + esc(bxName(x)) + '</text></g>'; }
   if (st === 'p') s += '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="6" fill="none" stroke="' + NAVY + '" stroke-width="3" stroke-dasharray="8 5"/>';
-  else if (st === 'h') { s += '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="' + Math.min(bw, bh) / 2 + '" fill="#5E9E54" stroke="#3B6E33" stroke-width="2"/>'; // arbusto
-    const n = Math.max(1, Math.round(Math.max(bw, bh) / Math.max(8, Math.min(bw, bh)))), hor = bw >= bh, rr = Math.min(bw, bh) * 0.32;
-    for (let k = 0; k < n; k++) s += '<circle cx="' + (hor ? bx + (k + 0.5) * bw / n : bx + bw / 2) + '" cy="' + (hor ? by + bh / 2 : by + (k + 0.5) * bh / n) + '" r="' + rr + '" fill="#7DBA6F"/>'; x.c = '#fff'; }
+  else if (st === 'h') { // arbusto: matas de hojas (cada mata = varios lóbulos redondos)
+    const hor = bw >= bh, T = Math.min(bw, bh), L = Math.max(bw, bh), n = Math.max(1, Math.round(L / (T * 0.75))), sp = L / n, P = [];
+    for (let k = 0; k < n; k++) { const a = (k + 0.5) * sp, o = (k % 2 ? 1 : -1) * T * 0.05; P.push([hor ? bx + a : bx + bw / 2 + o, hor ? by + bh / 2 + o : by + a, T * (k % 3 === 1 ? 0.52 : 0.58), k]); }
+    const lob = (cx, cy, r, k) => { const o = [[cx, cy, r * 0.62]]; for (let j = 0; j < 7; j++) { const t = j * 2 * Math.PI / 7 + k * 0.7; o.push([cx + Math.cos(t) * r * 0.48, cy + Math.sin(t) * r * 0.48, r * (j % 2 ? 0.42 : 0.47)]); } return o; };
+    const C = (x, y, r, f) => '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + f + '"/>';
+    P.forEach(([cx, cy, r, k]) => lob(cx, cy, r, k).forEach(([x, y, rr]) => { s += C(x, y, rr + T * 0.06, '#2C5A27'); }));
+    P.forEach(([cx, cy, r, k]) => lob(cx, cy, r, k).forEach(([x, y, rr]) => { s += C(x, y, rr, '#4A8F40'); }));
+    P.forEach(([cx, cy, r]) => { s += C(cx + r * 0.2, cy + r * 0.25, r * 0.38, '#3B7A33') + C(cx - r * 0.35, cy - r * 0.3, r * 0.2, '#76BF66') + C(cx + r * 0.1, cy - r * 0.42, r * 0.15, '#76BF66') + C(cx - r * 0.5, cy + r * 0.05, r * 0.13, '#76BF66'); });
+    x.c = '#fff'; }
   else if (st === 'x') { const hor = bw >= bh; s += '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" fill="#56616D" stroke="#C93B3B" stroke-width="3"/>'; // vía cerrada
     s += hor ? '<line x1="' + (bx + 4) + '" y1="' + (by + bh / 2) + '" x2="' + (bx + bw - 4) + '" y2="' + (by + bh / 2) + '" stroke="#C93B3B" stroke-width="3" stroke-dasharray="6 6"/>' : '<line x1="' + (bx + bw / 2) + '" y1="' + (by + 4) + '" x2="' + (bx + bw / 2) + '" y2="' + (by + bh - 4) + '" stroke="#C93B3B" stroke-width="3" stroke-dasharray="6 6"/>';
     s += '<text x="' + (bx + bw / 2) + '" y="' + (by + bh / 2) + '" font-size="' + Math.max(7, Math.min(11, Math.min(bw, bh) * 0.6)) + '" font-weight="900" fill="#fff" text-anchor="middle" dominant-baseline="central" font-family="system-ui,sans-serif"' + (hor ? '' : ' transform="rotate(-90 ' + (bx + bw / 2) + ' ' + (by + bh / 2) + ')"') + '>' + esc(tr('CERRADA')) + '</text>'; }
