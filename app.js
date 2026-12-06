@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '2.5.0';
+const VERSION = '2.5.1';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -257,7 +257,7 @@ function show(id, title) {
   window.scrollTo(0, 0);
 }
 function go(h) { if (location.hash === h) route(); else location.hash = h; }
-$('back').onclick = () => { let nav = false; try { nav = !!sessionStorage.getItem('yNav'); } catch (e) {} if (history.length > 1 && nav) history.back(); else go('#/'); };
+$('back').onclick = () => { const h = decodeURIComponent(location.hash || ''); go(/^#\/map\/?$/.test(h) ? '#/' : '#/map'); }; // Volver siempre lleva al mapa completo (y del mapa, al inicio)
 window.addEventListener('hashchange', () => { try { sessionStorage.setItem('yNav', '1'); } catch (e) {} route(); });
 
 function home() {
