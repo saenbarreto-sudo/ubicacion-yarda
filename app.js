@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '2.3.0';
+const VERSION = '2.3.1';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -105,6 +105,12 @@ let FS = new Set(LD.fs || []); // filas donde el fondo 1 está del otro lado
 function applyRows(rm) { for (const k in ROWS) if (!ORIG[k]) { delete ROWS[k]; if (!rm || !rm[k]) delete G[k]; } for (const k in ORIG) ROWS[k] = JSON.parse(ORIG[k]); if (rm) for (const k in rm) ROWS[k] = JSON.parse(JSON.stringify(rm[k])); rebuildAll(); }
 const rowsSnap = () => { const o = {}; for (const k in ROWS) if (ORIG[k] !== JSON.stringify(ROWS[k])) o[k] = ROWS[k]; return o; };
 try { const e = JSON.parse(localStorage.getItem('ymapEd') || 'null'); if (e && e.geo && e.st) { for (const k in e.geo) if (G[k] || (e.rm && e.rm[k])) G[k] = e.geo[k]; applyRows(e.rm); FS = new Set(e.fs || []); LD.st = e.st; SR = new Set(e.sr || []); HR = new Set(e.hr || []); XS = e.xs || {}; if (e.bx) LD.bx = e.bx; } } catch (e) {}
+(function () { // C02 y C03 son una sola fila (C02, 2 de fondo): se juntan en un solo rectángulo
+  const a = G.C02, b = G.C03; if (!a || !b || ROWS.C03) return;
+  const near = b[0] < a[0] + a[2] + 12 && b[0] + b[2] > a[0] - 12 && b[1] < a[1] + a[3] + 12 && b[1] + b[3] > a[1] - 12;
+  if (near) { const x = Math.min(a[0], b[0]), y = Math.min(a[1], b[1]); G.C02 = [x, y, Math.max(a[0] + a[2], b[0] + b[2]) - x, Math.max(a[1] + a[3], b[1] + b[3]) - y, /^[xy][+-]$/.test(a[4]) ? a[4] : 'x+']; }
+  else (XS.C02 = XS.C02 || []).push(b.slice(0, 4));
+  delete G.C03; HR.delete('C03'); })();
 if (!ALL.length) rebuildAll();
 /* Edificios y zonas (oficina, washing, dispatch, entrada, cargadores...). Se pueden mover, renombrar, borrar y crear. */
 if (!LD.bx) LD.bx = [['priv', 'p', ''], ['ac', 'd', ''], ['dc', 'd', ''], ['wash', 'b', 'Washing'], ['dispatch', 'n', 'Dispatch'], ['common', 'w', 'Oficina'], ['entry', 'y', 'Entrada']].filter(a => LD[a[0]]).map(a => ({ b: LD[a[0]].slice(), s: a[1], t: a[2] }));
@@ -172,7 +178,7 @@ function gridSvg(cs, k) { let s = '<g pointer-events="none">';
   return s + '</g>'; }
 const areaOf = r => ROWS[r] ? ROWS[r].a : (r === 'C03' ? 'C' : r[0]);
 function svgMap(o) {
-  o = o || {}; const hl = o.hl || '', hlSet = new Set(hl ? [hl] : []); if (hl === 'C02') hlSet.add('C03');
+  o = o || {}; const hl = o.hl || '', hlSet = new Set(hl ? [hl] : []);
   const lab = o.labels !== false, fs = o.fs || 15, CC = {};
   const vb = o.vb || [0, 0, Y.W, Y.H];
   let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb.join(' ') + '"' + (o.w ? ' width="' + o.w + '" height="' + Math.round(o.w * vb[3] / vb[2]) + '"' : '') + ' role="img" aria-label="' + esc(o.aria || tr('Mapa de la yarda')) + '">';
@@ -187,7 +193,7 @@ function svgMap(o) {
     if (SR.has(r)) { const hor = w >= h, b = hor ? [x, y + h / 2 - SW / 2, w, SW] : [x + w / 2 - SW / 2, y, SW, h];
       s += '<g data-row="' + r + '"' + (dim ? ' opacity="0.45"' : '') + '>' + stRect(b) + (o.edit ? '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="3 3"/>' : '') + '</g>'; continue; }
     const fill = of ? '#EEF1F4' : AC[a] || '#888';
-    s += '<g data-row="' + (r === 'C03' && !o.edit ? 'C02' : r) + '" style="cursor:pointer"' + (dim ? ' opacity="0.45"' : '') + '>';
+    s += '<g data-row="' + r + '" style="cursor:pointer"' + (dim ? ' opacity="0.45"' : '') + '>';
     s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="3" fill="' + fill + '"' + (of ? ' stroke="#6B7C8D" stroke-width="1.5" stroke-dasharray="5 3"' : '') + '/>';
     if (!of && o.grid !== false) { CC[r] = CC[r] || cellsOf(r); s += gridSvg(CC[r], 0); }
     if (lab) { const vert = h > w * 1.6, txt = r === 'G09' ? 'G09 PRIVADO' : r, col = of ? '#4A5A6A' : ink(a), f = Math.min(fs, (vert ? w : h) * 0.8);
@@ -272,7 +278,6 @@ function notes(r, p) {
   if (r === 'A03' && p >= 14) out.push(['', tr('Junto a la washing station.')]);
   if (r === 'A01') out.push(['', tr('Fila pegada a la Dispatch Office.')]);
   if (r === 'A13') out.push(['', tr('Fila al lado de la entrada de la yarda.')]);
-  if (r === 'C02') out.push(['', tr('En el plano aparece como C02 y C03.')]);
   if (G[r] && G[r][5]) out.push(['', tr('El lugar en el mapa es aproximado.')]);
   const ico = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0F2A44" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>';
   return out.map(n => '<div class="warn ' + n[0] + '">' + ico + '<span>' + esc(n[1]) + '</span></div>').join('');
