@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '2.6.0';
+const VERSION = '2.7.0';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -36,7 +36,14 @@ const EN = {
   'No encontré un código de ubicación en:': "I didn't find a location code in:", 'Mapa de la yarda': 'Yard map',
   'Toca una fila para ver su nombre.': 'Tap a row to see its name.', 'Abre o cierra dos dedos para acercar o alejar.': 'Pinch with two fingers to zoom in or out.', 'Entrada': 'Entrance', 'Oficina': 'Office',
   'Áreas': 'Areas', 'Mi ubicación': 'My location', 'Calibrar GPS': 'Calibrate GPS', '¿CÓMO LLEGO?': 'HOW DO I GET THERE?', 'Dejar de seguir': 'Stop following', 'Buscando tu ubicación…': 'Finding your location…', 'Activa la ubicación para Safari en Ajustes > Privacidad > Localización.': 'Turn on location for Safari in Settings > Privacy > Location Services.', 'Primero hay que calibrar el GPS con 2 esquinas de la yarda.': 'First the GPS must be calibrated with 2 corners of the yard.', 'Estás a': 'You are', 'del carro': 'from the car', 'Sigue la línea azul hasta el punto amarillo.': 'Follow the blue line to the yellow dot.', 'Tú (punto azul)': 'You (blue dot)', 'Parece que no estás en la yarda.': 'It looks like you are not in the yard.', 'precisión': 'accuracy', 'CALIBRAR': 'CALIBRATE', 'Párate en una esquina que reconozcas y toca ese mismo lugar en el mapa.': 'Stand at a corner you recognise and tap that same spot on the map.', 'Leyendo el GPS… quédate quieto.': 'Reading GPS… stay still.', 'Punto guardado': 'Point saved', 'Ve a otra esquina lejos de aquí y repite. Con 2 ya funciona; 3 es mejor.': 'Go to another corner far from here and repeat. 2 is enough; 3 is better.', 'No se pudo leer el GPS. Sal a un lugar abierto e inténtalo otra vez.': 'Could not read the GPS. Go to an open spot and try again.', 'Terminar': 'Done', 'Borrar calibración': 'Clear calibration', 'Copiar calibración': 'Copy calibration', 'Calibración copiada. Mándamela para dejarla fija en la app.': 'Calibration copied. Send it to me to make it permanent in the app.', 'puntos': 'points', 'GPS listo': 'GPS ready', 'GPS sin calibrar': 'GPS not calibrated', '¿Borrar la calibración de este celular?': 'Clear the calibration on this phone?', 'GPS débil': 'Weak GPS', 'Calle (carros y personas)': 'Street (cars and people)', 'Separación (no se pasa)': "Divider (can't cross)", 'Ver la fila': 'See the row', 'Editar mapa': 'Edit map', 'Toca una fila o una calle para moverla.': 'Tap a row or a street to move it.', 'Paso': 'Step', 'calle': 'street', 'Calle': 'Street', 'Posición 1': 'Position 1', 'izquierda': 'left', 'derecha': 'right', 'arriba': 'top', 'abajo': 'bottom', 'Es fila': 'Make it a row', 'Es calle': 'Make it a street', 'Los cambios se guardan solo en este celular.': 'Changes are saved on this phone only.', 'Mapa copiado. Pégamelo en el chat para dejarlo fijo para todos.': 'Map copied. Paste it to me in the chat to make it permanent for everyone.', 'Copiar mapa': 'Copy map', '¿Volver al mapa original? Se borran tus cambios en este celular.': 'Go back to the original map? Your changes on this phone will be deleted.', 'EDITAR MAPA': 'EDIT MAP', 'Ancho': 'Width', 'Alto': 'Height', 'Girar': 'Rotate', 'Pos. 1 al otro lado': 'Pos. 1 to other end', 'Borrar calle': 'Delete street', 'Nueva calle': 'New street', 'Deshacer': 'Undo', 'Volver al original': 'Back to original', 'Mover': 'Move', 'Copiar': 'Copy', 'Nombre de la copia (ej. A30)': 'Name for the copy (e.g. A30)', 'Copia lista. Arrástrala a su lugar.': 'Copy made. Drag it into place.', 'CERRADA': 'CLOSED', 'Arbusto': 'Bush / hedge', 'Vía cerrada': 'Closed road', 'tramo': 'section', 'Tramo': 'Section', 'Arrastra el tramo nuevo a su lugar. Las posiciones se reparten según el largo de cada tramo.': 'Drag the new section into place. Positions are shared out by the length of each section.', '¿Quitar la fila': 'Remove row', 'del mapa? Si alguien busca ese código, le saldrá que ya no está en el mapa.': 'from the map? Anyone who searches that code will be told it is no longer on the map.', 'No hay filas borradas.': 'There are no removed rows.', '¿Volver a poner estas filas en el mapa?': 'Put these rows back on the map?', 'Esta fila ya no está en el mapa.': 'This row is no longer on the map.', 'Recuperar filas borradas': 'Restore removed rows', 'Pon el dedo donde empieza la calle y arrástralo hasta donde termina.': 'Put your finger where the street starts and drag to where it ends.', 'Toca el mapa donde lo quieres poner.': 'Tap the map where you want it.', 'Toca algo para moverlo. Toca + para agregar.': 'Tap something to move it. Tap + to add.', 'Fila': 'Row', 'Nombre del edificio u oficina (ej. Oficina 2)': 'Name of the building or office (e.g. Office 2)', 'Nombre de la zona (puede quedar vacío)': 'Zone name (can be empty)', 'Imán': 'Magnet', 'sí': 'on', 'no': 'off', 'Ajuste fino': 'Fine adjust', 'Agregar': 'Add', 'Oficina o edificio': 'Office or building', 'Zona': 'Zone', 'Cancelar': 'Cancel', 'Listo': 'Done', 'Más': 'More', 'Girar': 'Rotate', 'Pos. 1': 'Pos. 1', 'Nombre': 'Name', 'Color': 'Colour', 'Borrar': 'Delete', 'Nuevo edificio': 'New building', 'Nombre del edificio o zona (ej. Oficina 2)': 'Name of the building or zone (e.g. Office 2)', 'Zona sin nombre': 'Unnamed zone', '¿Borrar esto del mapa?': 'Delete this from the map?', 'Toca una fila, calle o edificio para moverlo.': 'Tap a row, street or building to move it.',
-  'y': 'and', 'Ubicación en la Yarda': 'Yard Locator', 'No encontrado': 'Not found', 'carros de fondo': 'cars deep', 'carro de fondo': 'car deep'
+  'y': 'and', 'Ubicación en la Yarda': 'Yard Locator', 'No encontrado': 'Not found', 'carros de fondo': 'cars deep', 'carro de fondo': 'car deep',
+  "Íconos": "Icons", "Íconos en": "Icons in", "Esta fila no tiene íconos.": "This row has no icons.", "¿En qué posiciones de": "Which positions of", "ej.": "e.g.", "Escribe las posiciones, ej. 1-14": "Type the positions, e.g. 1-14", "Agregar un ícono dentro de la fila (luego escoges las posiciones):": "Add an icon inside the row (then pick the positions):", "posiciones": "positions",
+  "Ajustes de admin": "Admin settings", "Ajustes": "Settings", "Guardar para todos": "Save for everyone", "Traer el mapa guardado": "Get the saved map", "Exportar archivo": "Export file", "Importar archivo": "Import file", "Cerrar": "Close", "Edificio": "Building", "Cerrada": "Closed", "Cargadores": "Chargers", "Fila": "Row",
+  "Guardando…": "Saving…", "Mapa guardado para todos.": "Map saved for everyone.", "No se pudo guardar. Revisa la conexión.": "Could not save. Check the connection.", "Todavía no hay un mapa guardado para todos.": "There is no saved map for everyone yet.", "Ya tienes el mapa más nuevo.": "You already have the newest map.",
+  "Hay un mapa nuevo guardado para todos. ¿Usarlo? Tus cambios sin guardar en este celular se reemplazan.": "There is a newer map saved for everyone. Use it? Your unsaved changes on this phone will be replaced.",
+  "¿Guardar tu mapa para todos? Todos los celulares y computadores lo van a recibir.": "Save your map for everyone? Every phone and computer will get it.",
+  "Tienes cambios sin guardar para todos.": "You have changes not saved for everyone.", "Tu mapa está igual al guardado para todos.": "Your map matches the one saved for everyone.", "Este mapa solo está en este equipo.": "This map is only on this device.",
+  "No se pudo abrir el archivo (¿es de este mapa?).": "Could not open the file (is it from this map?).", "Mapa importado.": "Map imported.", "Archivo listo.": "File ready.", "No hay conexión.": "No connection.", "Entra con la contraseña del mapa otra vez para poder guardar.": "Enter the map password again to be able to save.",
 };
 let lang = 'es';
 try { lang = localStorage.getItem('yl') || ((navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en'); } catch (e) {}
@@ -447,7 +454,7 @@ function gpsUI() {
   const on = !!GPS.watch;
   $('gMe').innerHTML = '<span>' + esc(on ? tr('Dejar de seguir') : tr('Mi ubicación')) + '</span>';
   $('gMe').classList.toggle('on', on);
-  $('gCal').hidden = GPS.calibrating;
+  $('gCal').hidden = true; // calibrar ahora está en ⚙️ (admin)
   $('calP').hidden = !GPS.calibrating;
   $('gInfo').textContent = GPS.calibrating ? '' : (GPS.fit ? tr('GPS listo') + ' · ' + GPS.cal.length + ' ' + tr('puntos') : tr('GPS sin calibrar'));
 }
@@ -559,7 +566,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { sto
 const ED = { on: false, sel: null, undo: [], drag: null, place: null, mag: true, fine: false, tapBlock: 0 };
 const edSnap = () => JSON.stringify({ pi: PI, geo: G, rm: rowsSnap(), fs: [...FS], st: LD.st, sr: [...SR], hr: [...HR], xs: XS, bx: LD.bx.map(x => { const o = { b: x.b, s: x.s, t: x.t }; if (x.f) o.f = x.f; if (x.k) o.k = x.k; return o; }) });
 function edLoad(t) { const e = JSON.parse(t); for (const k in G) if (!GEO0.has(k) && !(e.rm && e.rm[k])) delete G[k]; for (const k in e.geo) G[k] = e.geo[k]; applyRows(e.rm); FS = new Set(e.fs || []); LD.st = e.st; SR = new Set(e.sr); HR = new Set(e.hr || []); XS = e.xs || {}; if (e.pi) PI = e.pi; if (e.bx) LD.bx = e.bx; }
-function edSave() { try { localStorage.setItem('ymapEd', edSnap()); } catch (e) {} }
+function edSave() { try { localStorage.setItem('ymapEd', edSnap()); localStorage.setItem('ymapDirty', '1'); } catch (e) {} }
 function edBox() { const s = ED.sel; if (!s) return null; return s.k === 'r' ? G[s.id] : s.k === 'p' ? (XS[s.id] || [])[s.i] : s.k === 'b' ? (LD.bx[s.i] || {}).b : LD.st[s.i]; }
 function selEl() { const s = ED.sel; if (!s) return null; const f = $('full');
   if (s.k === 'p') return f.querySelector('[data-seg="' + s.id + ':' + s.i + '"]');
@@ -570,7 +577,7 @@ function edName(s) { if (s.k === 'p') return s.id + ' · ' + tr('tramo') + ' ' +
 const DIRS = { 'x+': 'izquierda', 'x-': 'derecha', 'y+': 'arriba', 'y-': 'abajo' };
 function edUI() {
   document.body.classList.toggle('edmode', ED.on);
-  $('eBtn').hidden = ED.on || !ADM.on;
+  $('eBtn').hidden = true; $('gear').hidden = !ADM.on || ED.on;
   ['edTop', 'edBot'].forEach(i => $(i).hidden = !ED.on);
   const s = ED.sel, b = edBox();
   $('eUndo').disabled = !ED.undo.length;
@@ -796,7 +803,7 @@ const admNow = () => { try { return localStorage.getItem('yAdm') === ADM.h || lo
 ADM.on = admNow();
 window.addEventListener('storage', e => { if (e.key === 'admin' || e.key === 'yAdm') { const on = admNow(); if (on !== ADM.on) { ADM.on = on; if (!on && ED.on) edExit(); admUI(); } } });
 const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(x => x.toString(16).padStart(2, '0')).join('');
-function admUI() { $('admBtn').textContent = ADM.on ? tr('🔓 Salir de admin') : tr('🔒 Admin'); edUI(); }
+function admUI() { $('gear').hidden = !ADM.on || ED.on; $('admBtn').textContent = ADM.on ? tr('🔓 Salir de admin') : tr('🔒 Admin'); edUI(); }
 $('admBtn').onclick = async () => {
   if (ADM.on) { if (!confirm(tr('¿Salir de admin en este celular?'))) return; ADM.on = false; try { localStorage.removeItem('yAdm'); localStorage.setItem('admin', 'false'); } catch (e) {} if (ED.on) edExit(); admUI(); toast(tr('Saliste de admin.')); return; }
   const p = prompt(tr('PIN de administrador'), ''); if (p == null) return;
@@ -807,6 +814,52 @@ $('eCopy').onclick = async () => { const t = edSnap();
   try { await navigator.clipboard.writeText(t); toast(tr('Mapa copiado. Pégamelo en el chat para dejarlo fijo para todos.')); } catch (e) { prompt(tr('Copiar mapa'), t); } };
 window.addEventListener('hashchange', () => { if (ED.on) edExit(); });
 window.addEventListener('resize', () => { if (ED.on) edBarPos(); });
+
+/* ---------- ⚙️ ajustes de admin + mapa guardado para todos (cifrado con la llave del mapa) ---------- */
+const CLOUD = { url: 'https://whlyqrycnilecqtmsfpi.supabase.co', key: 'sb_publishable_KB5r7Qw-8fvQEBYYKZPIKw_Zcaj5wJg' };
+const ub64 = u => { let s = ''; const a = new Uint8Array(u); for (let i = 0; i < a.length; i += 8192) s += String.fromCharCode.apply(null, a.subarray(i, i + 8192)); return btoa(s); };
+const fb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function ykey() { const raw = localStorage.getItem('yk'); if (!raw) throw new Error('nokey'); return crypto.subtle.importKey('raw', fb64(raw), 'AES-GCM', false, ['encrypt', 'decrypt']); }
+async function sealMap() { const k = await ykey(), iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, new TextEncoder().encode(edSnap())); return { v: 1, t: Date.now(), iv: ub64(iv), ct: ub64(ct) }; }
+async function openMap(o) { const k = await ykey(), pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fb64(o.iv) }, k, fb64(o.ct)), t = new TextDecoder().decode(pt), e = JSON.parse(t); if (!e || !e.geo || !e.st) throw new Error('bad'); return t; }
+async function cloudReq(method, body) { const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000);
+  try { const r = await fetch(CLOUD.url + '/rest/v1/settings' + (method === 'GET' ? '?key=eq.yard_map&select=value' : '?on_conflict=key'), { method, signal: ctl.signal, cache: 'no-store', headers: Object.assign({ apikey: CLOUD.key, Authorization: 'Bearer ' + CLOUD.key, 'Content-Type': 'application/json' }, method === 'POST' ? { Prefer: 'resolution=merge-duplicates,return=minimal' } : {}), body: body ? JSON.stringify(body) : undefined });
+    if (!r.ok) throw new Error('http ' + r.status); return method === 'GET' ? r.json() : null; } finally { clearTimeout(to); } }
+const isDirty = () => { try { const d = localStorage.getItem('ymapDirty'); return d === '1' || (d === null && !!localStorage.getItem('ymapEd') && !localStorage.getItem('ymapT')); } catch (e) { return false; } }; // cambios de antes de esta versión cuentan como sin guardar
+function useMap(text, t, dirty) { try { localStorage.setItem('ymapEd', text); localStorage.setItem('ymapT', String(t || 0)); localStorage.setItem('ymapDirty', dirty ? '1' : '0'); } catch (e) {} location.reload(); }
+async function pullMap(manual) {
+  let row; try { row = await cloudReq('GET'); } catch (e) { if (manual) toast(tr('No hay conexión.')); return; }
+  const o = row && row[0] && row[0].value; if (!o || !o.ct) { if (manual) toast(tr('Todavía no hay un mapa guardado para todos.')); return; }
+  const mine = +(localStorage.getItem('ymapT') || 0); if (!manual && mine >= o.t) return;
+  if (manual && mine >= o.t && !isDirty()) { toast(tr('Ya tienes el mapa más nuevo.')); return; }
+  if ((isDirty() || manual) && !confirm(tr('Hay un mapa nuevo guardado para todos. ¿Usarlo? Tus cambios sin guardar en este celular se reemplazan.'))) { if (!manual) try { localStorage.setItem('ymapT', String(o.t)); } catch (e) {} return; }
+  let text; try { text = await openMap(o); } catch (e) { if (manual) toast(tr('Entra con la contraseña del mapa otra vez para poder guardar.')); return; }
+  useMap(text, o.t, false);
+}
+async function pushMap() {
+  if (!confirm(tr('¿Guardar tu mapa para todos? Todos los celulares y computadores lo van a recibir.'))) return;
+  toast(tr('Guardando…'));
+  try { const o = await sealMap(); await cloudReq('POST', [{ key: 'yard_map', value: o }]); localStorage.setItem('ymapT', String(o.t)); localStorage.setItem('ymapDirty', '0'); setInfo(); toast(tr('Mapa guardado para todos.')); }
+  catch (e) { toast(tr(e && e.message === 'nokey' ? 'Entra con la contraseña del mapa otra vez para poder guardar.' : 'No se pudo guardar. Revisa la conexión.')); }
+}
+function setInfo() { $('setI').textContent = isDirty() ? '⚠️ ' + tr('Tienes cambios sin guardar para todos.') : +(localStorage.getItem('ymapT') || 0) ? '✓ ' + tr('Tu mapa está igual al guardado para todos.') : tr('Este mapa solo está en este equipo.'); }
+$('gear').onclick = () => { setInfo(); $('setM').hidden = false; };
+$('sEdit').onclick = () => { $('setM').hidden = true; if (location.hash !== '#/map') { go('#/map'); setTimeout(() => $('eBtn').click(), 300); } else $('eBtn').click(); };
+$('sPush').onclick = () => { $('setM').hidden = true; pushMap(); };
+$('sPull').onclick = () => { $('setM').hidden = true; pullMap(true); };
+$('sCal').onclick = () => { $('setM').hidden = true; const run = () => $('gCal').click(); if (location.hash !== '#/map') { go('#/map'); setTimeout(run, 300); } else run(); };
+$('sReset').onclick = () => { $('setM').hidden = true; $('eReset').click(); };
+$('sOut').onclick = () => { $('setM').hidden = true; $('admBtn').click(); };
+$('sExp').onclick = async () => { $('setM').hidden = true;
+  try { const o = await sealMap(), a = document.createElement('a'), d = new Date();
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })); a.download = 'mapa-yarda-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '.json';
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast(tr('Archivo listo.')); }
+  catch (e) { toast(tr('Entra con la contraseña del mapa otra vez para poder guardar.')); } };
+$('sImp').onclick = () => { $('setM').hidden = true; $('impF').click(); };
+$('impF').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const o = JSON.parse(await f.text()), text = await openMap(o); toast(tr('Mapa importado.')); setTimeout(() => useMap(text, +(localStorage.getItem('ymapT') || 0), true), 600); }
+  catch (err) { toast(tr('No se pudo abrir el archivo (¿es de este mapa?).')); } };
+admUI(); setTimeout(() => pullMap(false), 800); // trae el mapa guardado para todos si hay uno más nuevo
 admUI();
 
 /* ---------- arranque ---------- */
