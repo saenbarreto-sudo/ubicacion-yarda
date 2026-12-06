@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '2.3.1';
+const VERSION = '2.4.0';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -105,12 +105,9 @@ let FS = new Set(LD.fs || []); // filas donde el fondo 1 está del otro lado
 function applyRows(rm) { for (const k in ROWS) if (!ORIG[k]) { delete ROWS[k]; if (!rm || !rm[k]) delete G[k]; } for (const k in ORIG) ROWS[k] = JSON.parse(ORIG[k]); if (rm) for (const k in rm) ROWS[k] = JSON.parse(JSON.stringify(rm[k])); rebuildAll(); }
 const rowsSnap = () => { const o = {}; for (const k in ROWS) if (ORIG[k] !== JSON.stringify(ROWS[k])) o[k] = ROWS[k]; return o; };
 try { const e = JSON.parse(localStorage.getItem('ymapEd') || 'null'); if (e && e.geo && e.st) { for (const k in e.geo) if (G[k] || (e.rm && e.rm[k])) G[k] = e.geo[k]; applyRows(e.rm); FS = new Set(e.fs || []); LD.st = e.st; SR = new Set(e.sr || []); HR = new Set(e.hr || []); XS = e.xs || {}; if (e.bx) LD.bx = e.bx; } } catch (e) {}
-(function () { // C02 y C03 son una sola fila (C02, 2 de fondo): se juntan en un solo rectángulo
-  const a = G.C02, b = G.C03; if (!a || !b || ROWS.C03) return;
-  const near = b[0] < a[0] + a[2] + 12 && b[0] + b[2] > a[0] - 12 && b[1] < a[1] + a[3] + 12 && b[1] + b[3] > a[1] - 12;
-  if (near) { const x = Math.min(a[0], b[0]), y = Math.min(a[1], b[1]); G.C02 = [x, y, Math.max(a[0] + a[2], b[0] + b[2]) - x, Math.max(a[1] + a[3], b[1] + b[3]) - y, /^[xy][+-]$/.test(a[4]) ? a[4] : 'x+']; }
-  else (XS.C02 = XS.C02 || []).push(b.slice(0, 4));
-  delete G.C03; HR.delete('C03'); })();
+(function () { // C03 es su propia fila (8 x 1). Si este celular tenía C02 estirada encima de C03, se recorta.
+  HR.delete('C03'); const a = G.C02, b = G.C03; if (!a || !b) return;
+  if (a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] && a[1] + a[3] > b[1] + 4) a[3] = Math.max(8, b[1] - a[1]); })();
 if (!ALL.length) rebuildAll();
 /* Edificios y zonas (oficina, washing, dispatch, entrada, cargadores...). Se pueden mover, renombrar, borrar y crear. */
 if (!LD.bx) LD.bx = [['priv', 'p', ''], ['ac', 'd', ''], ['dc', 'd', ''], ['wash', 'b', 'Washing'], ['dispatch', 'n', 'Dispatch'], ['common', 'w', 'Oficina'], ['entry', 'y', 'Entrada']].filter(a => LD[a[0]]).map(a => ({ b: LD[a[0]].slice(), s: a[1], t: a[2] }));
