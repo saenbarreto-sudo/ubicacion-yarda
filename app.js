@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '2.7.3';
+const VERSION = '2.8.0';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -43,7 +43,7 @@ const EN = {
   "Hay un mapa nuevo guardado para todos. ¿Usarlo? Tus cambios sin guardar en este celular se reemplazan.": "There is a newer map saved for everyone. Use it? Your unsaved changes on this phone will be replaced.",
   "¿Guardar tu mapa para todos? Todos los celulares y computadores lo van a recibir.": "Save your map for everyone? Every phone and computer will get it.",
   "Tienes cambios sin guardar para todos.": "You have changes not saved for everyone.", "Tu mapa está igual al guardado para todos.": "Your map matches the one saved for everyone.", "Este mapa solo está en este equipo.": "This map is only on this device.",
-  "No se pudo abrir el archivo (¿es de este mapa?).": "Could not open the file (is it from this map?).", "Mapa importado.": "Map imported.", "Archivo listo.": "File ready.", "No hay conexión.": "No connection.", "Salir de admin": "Exit admin", "Se guarda en este equipo. Para pasarlo a todos: ⚙️ → Guardar para todos.": "Saved on this device. To share it with everyone: ⚙️ → Save for everyone.", "Entra con la contraseña del mapa otra vez para poder guardar.": "Enter the map password again to be able to save.",
+  "No se pudo abrir el archivo (¿es de este mapa?).": "Could not open the file (is it from this map?).", "Mapa importado.": "Map imported.", "Archivo listo.": "File ready.", "No hay conexión.": "No connection.", "Divisor": "Divider", "Espalda con espalda": "Back to back", "Pon el dedo donde empieza el divisor y arrástralo hasta donde termina.": "Put your finger where the divider starts and drag to where it ends.", "Salir de admin": "Exit admin", "Se guarda en este equipo. Para pasarlo a todos: ⚙️ → Guardar para todos.": "Saved on this device. To share it with everyone: ⚙️ → Save for everyone.", "Entra con la contraseña del mapa otra vez para poder guardar.": "Enter the map password again to be able to save.",
 };
 let lang = 'es';
 try { lang = localStorage.getItem('yl') || ((navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en'); } catch (e) {}
@@ -121,8 +121,8 @@ if (!ALL.length) rebuildAll();
 if (!LD.bx) LD.bx = [['priv', 'p', ''], ['ac', 'd', ''], ['dc', 'd', ''], ['wash', 'b', 'Washing'], ['dispatch', 'n', 'Dispatch'], ['common', 'w', 'Oficina'], ['entry', 'y', 'Entrada']].filter(a => LD[a[0]]).map(a => ({ b: LD[a[0]].slice(), s: a[1], t: a[2] }));
 const STY = ['w', 'n', 'y', 'b', 'g', 'o', 'd', 'p', 'h', 'x'];
 const ICN = { dc: ['⚡', 'Cargador DC'], ac: ['🔌', 'Cargador AC'], wash: ['🚿', 'Washing'], disp: ['🚚', 'Despacho'], off: ['🏢', 'Oficina'], com: ['☕', 'Common room'], wc: ['🚻', 'Baños'], ent: ['🚪', 'Entrada'], no: ['⛔', 'Prohibido pasar'], ext: ['🧯', 'Extintor'] };
-const bxName = x => x.s === 'i' ? (x.t || tr((ICN[x.k] || ['', ''])[1])) : x.s === 'z' ? '⚡ ' + (x.t || tr('Cargadores')) : (tr(x.t) || '');
-function bxSvg(x, i, edit) { const [bx, by, bw, bh] = x.b, st = x.s; let s = '<g' + (edit ? ' data-bx="' + i + '"' : '') + (st === 'i' || st === 'z' ? ' data-tip="' + esc(bxName(x)) + '" style="cursor:pointer"' : '') + '>';
+const bxName = x => x.s === 'v' ? (x.t || tr('Espalda con espalda')) : x.s === 'i' ? (x.t || tr((ICN[x.k] || ['', ''])[1])) : x.s === 'z' ? '⚡ ' + (x.t || tr('Cargadores')) : (tr(x.t) || '');
+function bxSvg(x, i, edit) { const [bx, by, bw, bh] = x.b, st = x.s; let s = '<g' + (edit ? ' data-bx="' + i + '"' : '') + (st === 'i' || st === 'z' || st === 'v' ? ' data-tip="' + esc(bxName(x)) + '" style="cursor:pointer"' : '') + '>';
   if (st === 'i') { const R = Math.min(bw, bh) / 2, cx = bx + bw / 2, cy = by + bh / 2; // ícono redondo
     return s + '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="#fff" stroke="' + NAVY + '" stroke-width="' + Math.max(1.5, R * 0.14) + '"/><text x="' + cx + '" y="' + (cy + R * 0.05) + '" font-size="' + R * 1.15 + '" text-anchor="middle" dominant-baseline="central">' + (ICN[x.k] || ['?'])[0] + '</text></g>'; }
   if (st === 'z') { const hor = bw >= bh, f = Math.max(7, Math.min(13, (hor ? bh : bw) * 0.5)); // bloque de cargadores
@@ -137,6 +137,22 @@ function bxSvg(x, i, edit) { const [bx, by, bw, bh] = x.b, st = x.s; let s = '<g
     P.forEach(([cx, cy, r, k]) => lob(cx, cy, r, k).forEach(([x, y, rr]) => { s += C(x, y, rr, '#4A8F40'); }));
     P.forEach(([cx, cy, r]) => { s += C(cx + r * 0.2, cy + r * 0.25, r * 0.38, '#3B7A33') + C(cx - r * 0.35, cy - r * 0.3, r * 0.2, '#76BF66') + C(cx + r * 0.1, cy - r * 0.42, r * 0.15, '#76BF66') + C(cx - r * 0.5, cy + r * 0.05, r * 0.13, '#76BF66'); });
     x.c = '#fff'; }
+  else if (st === 'v') { // divisor entre filas espalda con espalda: muro de bloques
+    const hor = bw >= bh, T = Math.min(bw, bh), L = Math.max(bw, bh), n = Math.max(1, Math.round(L / Math.max(4, T * 2.4))), g = Math.max(0.5, T * 0.16);
+    s += '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" fill="#9AA5B1"/>';
+    for (let k = 0; k < n; k++) { const a = k * L / n + g, l = L / n - 2 * g;
+      s += '<rect x="' + (hor ? bx + a : bx + g) + '" y="' + (hor ? by + g : by + a) + '" width="' + (hor ? l : T - 2 * g) + '" height="' + (hor ? T - 2 * g : l) + '" rx="' + T * 0.18 + '" fill="#D9DEE3" stroke="#6E7A86" stroke-width="' + Math.max(0.4, T * 0.1) + '"/>'; }
+    x.c = NAVY; }
+  else if (st === 'w') { // edificio: planta gris con sombra, ventanas y el ícono de edificio
+    const hor = bw >= bh, T = Math.min(bw, bh), L = Math.max(bw, bh), sh = Math.max(2, T * 0.07), ww = T * 0.13, wh = T * 0.09, R = T * 0.19;
+    s += '<rect x="' + (bx + sh) + '" y="' + (by + sh) + '" width="' + bw + '" height="' + bh + '" rx="2" fill="#000" fill-opacity="0.18"/><rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="2" fill="#DCE3EA" stroke="#5B6B7B" stroke-width="2"/>';
+    const nw = Math.max(2, Math.floor((L - T * 0.24) / (T * 0.4))), m = T * 0.12;
+    for (let k = 0; k < nw; k++) { const a = m + k * (L - 2 * m - ww) / (nw - 1);
+      for (const e of [T * 0.1, T - T * 0.1 - wh]) s += '<rect x="' + (hor ? bx + a : bx + e) + '" y="' + (hor ? by + e : by + a) + '" width="' + (hor ? ww : wh) + '" height="' + (hor ? wh : ww) + '" fill="#B7C3CF"/>'; }
+    const cx = hor ? bx + T * 0.3 : bx + bw / 2, cy = hor ? by + bh / 2 : by + T * 0.3, gw = R * 0.85, gh = R * 1.1;
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="#fff" stroke="' + NAVY + '" stroke-width="' + Math.max(1, R * 0.12) + '"/><rect x="' + (cx - gw / 2) + '" y="' + (cy - gh / 2) + '" width="' + gw + '" height="' + gh + '" fill="' + NAVY + '"/>';
+    for (const a of [-0.22, 0.12]) for (const b of [-0.38, -0.08, 0.22]) s += '<rect x="' + (cx + a * R) + '" y="' + (cy + b * R) + '" width="' + R * 0.18 + '" height="' + R * 0.18 + '" fill="#fff"/>';
+    x.c = NAVY; x._lc = hor ? [(cx + R + bx + bw) / 2, by + bh / 2, bx + bw - cx - R] : [bx + bw / 2, (cy + R + by + bh) / 2, bw]; }
   else if (st === 'x') { const hor = bw >= bh; s += '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" fill="#56616D" stroke="#C93B3B" stroke-width="3"/>'; // vía cerrada
     s += hor ? '<line x1="' + (bx + 4) + '" y1="' + (by + bh / 2) + '" x2="' + (bx + bw - 4) + '" y2="' + (by + bh / 2) + '" stroke="#C93B3B" stroke-width="3" stroke-dasharray="6 6"/>' : '<line x1="' + (bx + bw / 2) + '" y1="' + (by + 4) + '" x2="' + (bx + bw / 2) + '" y2="' + (by + bh - 4) + '" stroke="#C93B3B" stroke-width="3" stroke-dasharray="6 6"/>';
     s += '<text x="' + (bx + bw / 2) + '" y="' + (by + bh / 2) + '" font-size="' + Math.max(7, Math.min(11, Math.min(bw, bh) * 0.6)) + '" font-weight="900" fill="#fff" text-anchor="middle" dominant-baseline="central" font-family="system-ui,sans-serif"' + (hor ? '' : ' transform="rotate(-90 ' + (bx + bw / 2) + ' ' + (by + bh / 2) + ')"') + '>' + esc(tr('CERRADA')) + '</text>'; }
@@ -145,9 +161,9 @@ function bxSvg(x, i, edit) { const [bx, by, bw, bh] = x.b, st = x.s; let s = '<g
     s += '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="3" fill="' + f + '"/>'; x.c = L > 150 ? NAVY : '#fff'; }
   else { const C = { w: ['#fff', NAVY], n: [NAVY, '#fff'], y: [YEL, NAVY], b: ['#BFE3F2', NAVY], g: ['#9BD4A5', NAVY], o: ['#F6B26B', NAVY] }[st] || ['#fff', NAVY];
     s += '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="4" fill="' + C[0] + '" stroke="' + NAVY + '" stroke-width="2"/>'; x.c = C[1]; }
-  if (edit && (st === 'p' || st === 'd')) s += '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" fill="none" stroke="rgba(0,0,0,0.001)" stroke-width="12"/>';
-  if (x.t) { const f = Math.max(7, Math.min(12, bh * 0.45, bw / Math.max(3, tr(x.t).length) * 1.7));
-    s += '<text x="' + (bx + bw / 2) + '" y="' + (by + bh / 2) + '" font-size="' + f + '" font-weight="800" fill="' + (st === 'd' ? '#fff' : (x.c || NAVY)) + '" text-anchor="middle" dominant-baseline="central" font-family="system-ui,sans-serif">' + esc(tr(x.t)) + '</text>'; }
+  if (edit && (st === 'p' || st === 'd' || st === 'v')) s += '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" fill="none" stroke="rgba(0,0,0,0.001)" stroke-width="12"/>';
+  if (x.t && st !== 'v') { const lc = st === 'w' && x._lc ? x._lc : [bx + bw / 2, by + bh / 2, bw], f = Math.max(7, Math.min(12, bh * 0.45, lc[2] / Math.max(3, tr(x.t).length) * 1.7));
+    s += '<text x="' + lc[0] + '" y="' + lc[1] + '" font-size="' + f + '" font-weight="800" fill="' + (st === 'd' ? '#fff' : (x.c || NAVY)) + '" text-anchor="middle" dominant-baseline="central" font-family="system-ui,sans-serif">' + esc(tr(x.t)) + '</text>'; }
   return s + '</g>'; }
 const stRect = (b, i, sel) => { const [x, y, w, h] = b, hor = w >= h;
   return '<g' + (i != null ? ' data-st="' + i + '"' : '') + '><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#56616D"/>' +
@@ -246,7 +262,7 @@ function svgMap(o) {
   if (hl && G[hl] && lab) { const [x, y, w, h] = G[hl], ty = y > 40 ? y - 30 : y + h + 8, tw = hl.length * 14 + 20;
     s += '<rect x="' + (x + w / 2 - tw / 2) + '" y="' + ty + '" width="' + tw + '" height="24" rx="6" fill="' + NAVY + '"/><text x="' + (x + w / 2) + '" y="' + (ty + 12) + '" font-size="17" font-weight="900" fill="' + YEL + '" text-anchor="middle" dominant-baseline="central" font-family="system-ui,sans-serif">' + hl + '</text>'; }
   if (hl && G[hl]) for (const [x, y, w, h] of pieces(hl)) { s += '<rect x="' + (x - 3) + '" y="' + (y - 3) + '" width="' + (w + 6) + '" height="' + (h + 6) + '" rx="5" fill="none" stroke="' + YEL + '" stroke-width="5"/><rect x="' + (x - 7) + '" y="' + (y - 7) + '" width="' + (w + 14) + '" height="' + (h + 14) + '" rx="7" fill="none" stroke="' + NAVY + '" stroke-width="3"/>'; }
-  if (o.place === 'st' || o.place === 'cl') s += '<rect id="edPrev" x="0" y="0" width="0" height="0" fill="#1D6FE8" fill-opacity="0.6"/>';
+  if (o.place === 'st' || o.place === 'cl' || o.place === 'dv') s += '<rect id="edPrev" x="0" y="0" width="0" height="0" fill="#1D6FE8" fill-opacity="0.6"/>';
   if (o.sel) { const b = o.sel, r = o.hr || 8, sw = r / 4, P = 3 * sw;
     s += '<g id="edH"><rect x="' + (b[0] - P) + '" y="' + (b[1] - P) + '" width="' + (b[2] + 2 * P) + '" height="' + (b[3] + 2 * P) + '" fill="#1D6FE8" fill-opacity="0.12" stroke="#1D6FE8" stroke-width="' + sw + '" stroke-dasharray="' + 3 * sw + ' ' + 2 * sw + '"/>';
     const xs = { w: b[0] - P, c: b[0] + b[2] / 2, e: b[0] + b[2] + P }, ys = { n: b[1] - P, c: b[1] + b[3] / 2, s: b[1] + b[3] + P };
@@ -588,13 +604,13 @@ function edUI() {
   const s = ED.sel, b = edBox();
   $('eUndo').disabled = !ED.undo.length;
   $('edHint').hidden = !ED.place;
-  if (ED.place) $('edHint').textContent = ED.place === 'st' || ED.place === 'cl' ? tr('Pon el dedo donde empieza la calle y arrástralo hasta donde termina.') : tr('Toca el mapa donde lo quieres poner.');
+  if (ED.place) $('edHint').textContent = ED.place === 'st' || ED.place === 'cl' || ED.place === 'dv' ? tr(ED.place === 'dv' ? 'Pon el dedo donde empieza el divisor y arrástralo hasta donde termina.' : 'Pon el dedo donde empieza la calle y arrástralo hasta donde termina.') : tr('Toca el mapa donde lo quieres poner.');
   $('edS').textContent = !ED.on ? '' : s && b ? edName(s) + ' · ' + Math.round(b[2]) + '×' + Math.round(b[3]) : tr('Toca algo para moverlo. Toca + para agregar.');
   $('edPad').hidden = !(ED.on && ED.fine && s);
   const bar = $('edBar'); bar.hidden = !(ED.on && s && !ED.drag);
   if (bar.hidden) return;
   const isR = s.k === 'r', isB = s.k === 'b', d = isR ? G[s.id][4] : '';
-  $('tSeg').hidden = !isR; $('tIco').hidden = !(s && (s.k === 'r' || s.k === 'p') && ROWS[s.id] && !SR.has(s.id)); $('tBay').hidden = !isR || SR.has(s.id) || !ROWS[s.id]; $('tDel').hidden = false; $('tName').hidden = !isB; $('tCol').hidden = !isB || ['i', 'z'].includes(LD.bx[s.i].s); $('tStart').hidden = s.k !== 'p';
+  $('tSeg').hidden = !isR; $('tIco').hidden = !(s && (s.k === 'r' || s.k === 'p') && ROWS[s.id] && !SR.has(s.id)); $('tBay').hidden = !isR || SR.has(s.id) || !ROWS[s.id]; $('tDel').hidden = false; $('tName').hidden = !isB; $('tCol').hidden = !isB || ['i', 'z', 'v', 'h', 'w'].includes(LD.bx[s.i].s); $('tStart').hidden = s.k !== 'p';
   $('tFlip').hidden = !isR || !DIRS[d]; $('tSR').hidden = !isR || !(ROWS[s.id] && ROWS[s.id].t === 'O');
   $('tSR').querySelector('b').textContent = isR && SR.has(s.id) ? tr('Fila') : tr('Calle');
   edBarPos();
@@ -650,8 +666,8 @@ fullEl.addEventListener('pointermove', e => {
   const D = ED.drag; if (!D || e.pointerId !== D.id) return;
   if (pinch) { ED.drag = null; drawFull(false); edUI(); return; }
   const p = toPt(e); if (Math.abs(e.clientX - (D.sx || 0)) + Math.abs(e.clientY - (D.sy || 0)) > 4 || D.mode === 'place') D.moved = true;
-  if (D.mode === 'place') { if (ED.place !== 'st' && ED.place !== 'cl') return; const g = $('edPrev'), a = D.p0, hor = Math.abs(p[0] - a[0]) >= Math.abs(p[1] - a[1]);
-    const b = hor ? [Math.min(a[0], p[0]), a[1] - SW / 2, Math.abs(p[0] - a[0]), SW] : [a[0] - SW / 2, Math.min(a[1], p[1]), SW, Math.abs(p[1] - a[1])];
+  if (D.mode === 'place') { if (ED.place !== 'st' && ED.place !== 'cl' && ED.place !== 'dv') return; const g = $('edPrev'), a = D.p0, hor = Math.abs(p[0] - a[0]) >= Math.abs(p[1] - a[1]), TW = ED.place === 'dv' ? 8 : SW;
+    const b = hor ? [Math.min(a[0], p[0]), a[1] - TW / 2, Math.abs(p[0] - a[0]), TW] : [a[0] - TW / 2, Math.min(a[1], p[1]), TW, Math.abs(p[1] - a[1])];
     D.nb = b; if (g) { g.setAttribute('x', b[0]); g.setAttribute('y', b[1]); g.setAttribute('width', b[2]); g.setAttribute('height', b[3]); } return; }
   if (!D.moved) return;
   const nb = dragBox(p), b0 = D.b0, el = selEl(), hh = $('edH'); D.nb = nb;
@@ -662,8 +678,9 @@ fullEl.addEventListener('pointermove', e => {
 function edUp(e) {
   const D = ED.drag; if (!D || e.pointerId !== D.id) return; ED.drag = null; ED.tapBlock = Date.now();
   if (D.mode === 'place') { const kind = ED.place; ED.place = null; const p = D.p0;
-    if (kind === 'st' || kind === 'cl') { let b = D.nb; if (!b || Math.max(b[2], b[3]) < 20) b = [p[0] - 75, p[1] - SW / 2, 150, SW];
-      if (kind === 'st') edDo(() => { LD.st.push(b.map(Math.round)); ED.sel = { k: 's', i: LD.st.length - 1 }; });
+    if (kind === 'st' || kind === 'cl' || kind === 'dv') { const TW = kind === 'dv' ? 8 : SW; let b = D.nb; if (!b || Math.max(b[2], b[3]) < 20) b = [p[0] - 75, p[1] - TW / 2, 150, TW];
+      if (kind === 'dv') edDo(() => { LD.bx.push({ b: b.map(Math.round), s: 'v', t: '' }); ED.sel = { k: 'b', i: LD.bx.length - 1 }; });
+      else if (kind === 'st') edDo(() => { LD.st.push(b.map(Math.round)); ED.sel = { k: 's', i: LD.st.length - 1 }; });
       else edDo(() => { LD.bx.push({ b: b.map(Math.round), s: 'x', t: '' }); ED.sel = { k: 'b', i: LD.bx.length - 1 }; }); return; }
     if (kind === 'row') { newRow(p); return; }
     if (kind.startsWith('ic:')) { edDo(() => { LD.bx.push({ b: [Math.round(p[0] - 12), Math.round(p[1] - 12), 24, 24], s: 'i', k: kind.slice(3), t: '' }); ED.sel = { k: 'b', i: LD.bx.length - 1 }; }); return; }
@@ -721,7 +738,7 @@ $('icoM').addEventListener('click', e => { const s = ED.sel, r = s && s.id; if (
     edDo(() => { (PI[r] = PI[r] || []).push({ k: k.dataset.ick, a, b }); }); $('icoM').hidden = true; toast(ICN[k.dataset.ick][0] + ' ' + r + ' ' + a + '–' + b); } });
 $('zLeg').onclick = () => { const seen = new Set(), L = [];
   for (const x of LD.bx) { const key = x.s === 'i' ? 'i:' + x.k : x.s; if (seen.has(key)) continue; seen.add(key);
-    if (x.s === 'i' && ICN[x.k]) L.push([ICN[x.k][0], tr(ICN[x.k][1])]); else if (x.s === 'z') L.push(['⚡', tr('Bloque de cargadores')]); else if (x.s === 'h') L.push(['🌳', tr('Arbusto')]); else if (x.s === 'x') L.push(['🚧', tr('Vía cerrada')]); }
+    if (x.s === 'i' && ICN[x.k]) L.push([ICN[x.k][0], tr(ICN[x.k][1])]); else if (x.s === 'z') L.push(['⚡', tr('Bloque de cargadores')]); else if (x.s === 'h') L.push(['🌳', tr('Arbusto')]); else if (x.s === 'x') L.push(['🚧', tr('Vía cerrada')]); else if (x.s === 'v') L.push(['🧱', tr('Espalda con espalda')]); else if (x.s === 'w') L.push(['🏢', tr('Oficina o edificio')]); }
   for (const r in PI) for (const z of PI[r]) { const key = 'i:' + z.k; if (!seen.has(key) && ICN[z.k]) { seen.add(key); L.push([ICN[z.k][0], tr(ICN[z.k][1])]); } }
   L.push(['▬', tr('Calle (carros y personas)')]);
   $('legL').innerHTML = L.map(([a, b]) => '<p style="display:flex;gap:12px;align-items:center;font-size:19px;font-weight:700;margin:10px 4px"><span style="font-size:26px;width:34px;text-align:center">' + a + '</span>' + esc(b) + '</p>').join('');
@@ -794,7 +811,7 @@ $('eUndo').onclick = () => { const t = ED.undo.pop(); if (!t) return; edLoad(t);
 $('eAdd').onclick = () => { $('edAddM').hidden = false; };
 $('eMore').onclick = () => { $('eMag').querySelector('b').textContent = tr('Imán') + ': ' + tr(ED.mag ? 'sí' : 'no'); $('eFine').querySelector('b').textContent = tr('Ajuste fino') + ': ' + tr(ED.fine ? 'sí' : 'no'); $('edMoreM').hidden = false; };
 document.querySelectorAll('.sheet').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.hidden = true; }));
-[['aSt', 'st'], ['aBx', 'bx'], ['aZn', 'zn'], ['aHd', 'hd'], ['aCl', 'cl'], ['aRow', 'row'], ['aChg', 'chg']].forEach(([id, k]) => $(id).onclick = () => { $('edAddM').hidden = true; ED.place = k; ED.sel = null; drawFull(false); edUI(); });
+[['aSt', 'st'], ['aBx', 'bx'], ['aZn', 'zn'], ['aHd', 'hd'], ['aCl', 'cl'], ['aRow', 'row'], ['aChg', 'chg'], ['aDv', 'dv']].forEach(([id, k]) => $(id).onclick = () => { $('edAddM').hidden = true; ED.place = k; ED.sel = null; drawFull(false); edUI(); });
 $('eMag').onclick = () => { ED.mag = !ED.mag; $('edMoreM').hidden = true; toast(tr('Imán') + ': ' + tr(ED.mag ? 'sí' : 'no')); };
 $('eFine').onclick = () => { ED.fine = !ED.fine; $('edMoreM').hidden = true; edUI(); };
 $('eReset').onclick = () => { $('edMoreM').hidden = true; if (!confirm(tr('¿Volver al mapa original? Se borran tus cambios en este celular.'))) return; try { localStorage.removeItem('ymapEd'); } catch (e) {} location.reload(); };
