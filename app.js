@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '2.7.2';
+const VERSION = '2.7.3';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -696,7 +696,7 @@ $('tSeg').onclick = () => { const s = ED.sel; if (!s || s.k !== 'r') return; con
 $('tDup').onclick = () => { const s = ED.sel; if (!s) return; const b = edBox(), off = 20, nb = [b[0] + off, b[1] + off, b[2], b[3]];
   if (s.k === 'r') { const n = prompt(tr('Nombre de la copia (ej. A30)'), s.id); if (n == null) return;
     edDo(() => { LD.bx.push({ b: nb, s: 'c', f: AC[areaOf(s.id)] || '#888', t: n.trim().slice(0, 30) }); ED.sel = { k: 'b', i: LD.bx.length - 1 }; }); }
-  else if (s.k === 'b') edDo(() => { const x = LD.bx[s.i], c = { b: nb, s: x.s, t: x.t }; if (x.f) c.f = x.f; LD.bx.push(c); ED.sel = { k: 'b', i: LD.bx.length - 1 }; });
+  else if (s.k === 'b') edDo(() => { const x = LD.bx[s.i], c = { b: nb, s: x.s, t: x.t }; if (x.f) c.f = x.f; if (x.k) c.k = x.k; LD.bx.push(c); ED.sel = { k: 'b', i: LD.bx.length - 1 }; });
   else if (s.k === 's') edDo(() => { LD.st.push(nb); ED.sel = { k: 's', i: LD.st.length - 1 }; });
   else if (s.k === 'p') edDo(() => { XS[s.id].push(nb); ED.sel = { k: 'p', id: s.id, i: XS[s.id].length - 1 }; });
   toast(tr('Copia lista. Arrástrala a su lugar.')); };
