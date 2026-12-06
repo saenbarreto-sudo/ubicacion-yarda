@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '2.4.0';
+const VERSION = '2.5.0';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -770,14 +770,16 @@ function edExit() { ED.on = false; ED.sel = null; ED.place = null; ED.drag = nul
 $('eBtn').onclick = () => { if (ADM.on) edEnter(); };
 /* ---------- administrador: solo con el PIN se puede editar el mapa ---------- */
 const ADM = { on: false, h: '899b9a314067a23557b5db9b87d3e599e2f3200bd69b6cdc6dcf08f8b8e40e2e' };
-try { ADM.on = localStorage.getItem('yAdm') === ADM.h; } catch (e) {}
+const admNow = () => { try { return localStorage.getItem('yAdm') === ADM.h || localStorage.getItem('admin') === 'true'; } catch (e) { return false; } }; // un solo admin para Salida VIN y el mapa
+ADM.on = admNow();
+window.addEventListener('storage', e => { if (e.key === 'admin' || e.key === 'yAdm') { const on = admNow(); if (on !== ADM.on) { ADM.on = on; if (!on && ED.on) edExit(); admUI(); } } });
 const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(x => x.toString(16).padStart(2, '0')).join('');
 function admUI() { $('admBtn').textContent = ADM.on ? tr('🔓 Salir de admin') : tr('🔒 Admin'); edUI(); }
 $('admBtn').onclick = async () => {
-  if (ADM.on) { if (!confirm(tr('¿Salir de admin en este celular?'))) return; ADM.on = false; try { localStorage.removeItem('yAdm'); } catch (e) {} if (ED.on) edExit(); admUI(); toast(tr('Saliste de admin.')); return; }
+  if (ADM.on) { if (!confirm(tr('¿Salir de admin en este celular?'))) return; ADM.on = false; try { localStorage.removeItem('yAdm'); localStorage.setItem('admin', 'false'); } catch (e) {} if (ED.on) edExit(); admUI(); toast(tr('Saliste de admin.')); return; }
   const p = prompt(tr('PIN de administrador'), ''); if (p == null) return;
   if (await sha(p.trim()) !== ADM.h) { toast(tr('PIN incorrecto.')); return; }
-  ADM.on = true; try { localStorage.setItem('yAdm', ADM.h); } catch (e) {} admUI(); toast(tr('Eres admin: ya puedes editar el mapa.')); };
+  ADM.on = true; try { localStorage.setItem('yAdm', ADM.h); localStorage.setItem('admin', 'true'); } catch (e) {} admUI(); toast(tr('Eres admin: ya puedes editar el mapa.')); };
 $('eDone').onclick = () => { edExit(); $('ver').textContent = 'v' + VERSION + ' · ' + ALL.length + ' ' + tr('lugares'); };
 $('eCopy').onclick = async () => { const t = edSnap();
   try { await navigator.clipboard.writeText(t); toast(tr('Mapa copiado. Pégamelo en el chat para dejarlo fijo para todos.')); } catch (e) { prompt(tr('Copiar mapa'), t); } };
