@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '2.8.0';
+const VERSION = '2.8.1';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -43,7 +43,7 @@ const EN = {
   "Hay un mapa nuevo guardado para todos. ¿Usarlo? Tus cambios sin guardar en este celular se reemplazan.": "There is a newer map saved for everyone. Use it? Your unsaved changes on this phone will be replaced.",
   "¿Guardar tu mapa para todos? Todos los celulares y computadores lo van a recibir.": "Save your map for everyone? Every phone and computer will get it.",
   "Tienes cambios sin guardar para todos.": "You have changes not saved for everyone.", "Tu mapa está igual al guardado para todos.": "Your map matches the one saved for everyone.", "Este mapa solo está en este equipo.": "This map is only on this device.",
-  "No se pudo abrir el archivo (¿es de este mapa?).": "Could not open the file (is it from this map?).", "Mapa importado.": "Map imported.", "Archivo listo.": "File ready.", "No hay conexión.": "No connection.", "Divisor": "Divider", "Espalda con espalda": "Back to back", "Pon el dedo donde empieza el divisor y arrástralo hasta donde termina.": "Put your finger where the divider starts and drag to where it ends.", "Salir de admin": "Exit admin", "Se guarda en este equipo. Para pasarlo a todos: ⚙️ → Guardar para todos.": "Saved on this device. To share it with everyone: ⚙️ → Save for everyone.", "Entra con la contraseña del mapa otra vez para poder guardar.": "Enter the map password again to be able to save.",
+  "No se pudo abrir el archivo (¿es de este mapa?).": "Could not open the file (is it from this map?).", "Mapa importado.": "Map imported.", "Archivo listo.": "File ready.", "No hay conexión.": "No connection.", "Divisor": "Divider", "Fondos por posiciones": "Depth by positions", "Posiciones y fondos. Ej.: 1-10=4, 11-15=3, 16-20=2": "Positions and depth. E.g.: 1-10=4, 11-15=3, 16-20=2", "No entendí:": "I did not understand:", "Esa fila tiene posiciones 1 a": "That row has positions 1 to", "Fondos entre 0 y 12": "Depth between 0 and 12", "Espalda con espalda": "Back to back", "Pon el dedo donde empieza el divisor y arrástralo hasta donde termina.": "Put your finger where the divider starts and drag to where it ends.", "Salir de admin": "Exit admin", "Se guarda en este equipo. Para pasarlo a todos: ⚙️ → Guardar para todos.": "Saved on this device. To share it with everyone: ⚙️ → Save for everyone.", "Entra con la contraseña del mapa otra vez para poder guardar.": "Enter the map password again to be able to save.",
 };
 let lang = 'es';
 try { lang = localStorage.getItem('yl') || ((navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en'); } catch (e) {}
@@ -781,6 +781,16 @@ $('bFp').onclick = () => bayDo(R => { const F = Math.max(1, ...R.m.map(topBit));
 $('bFm').onclick = () => { const r = BAY.r, F = fondoMax(r); if (F <= 1) return; if (!confirm(tr('¿Quitar el fondo') + ' ' + F + ' ' + tr('de todas las posiciones de') + ' ' + r + '?')) return; bayDo(R => { R.m = R.m.map(m => m & ~(1 << (F - 1))); }); };
 $('bFlip').onclick = () => { const r = BAY.r; edDo(() => { FS.has(r) ? FS.delete(r) : FS.add(r); }); bayDraw(); toast(tr('Fondo 1 cambió de lado. Míralo en el mapa.')); };
 $('bayOk').onclick = () => { $('bayM').hidden = true; };
+$('bRng').onclick = () => { const r = BAY.r; if (!r || !ROWS[r]) return; const N = nPos(r); // varias posiciones con el mismo número de fondos
+  const v = prompt(tr('Posiciones y fondos. Ej.: 1-10=4, 11-15=3, 16-20=2'), ''); if (v == null || !v.trim()) return;
+  const parts = []; for (const seg of v.split(/[,;\n]+/)) { if (!seg.trim()) continue;
+    const m = seg.match(/^\s*(\d+)\s*(?:(?:-|–|a|al|hasta)\s*(\d+))?\s*(?:=|:|→|x|con)\s*(\d+)\s*$/i);
+    if (!m) { toast(tr('No entendí:') + ' ' + seg.trim()); return; }
+    let a = +m[1], b = +(m[2] || m[1]), f = +m[3]; if (a > b) [a, b] = [b, a];
+    if (a < 1 || b > N) { toast(tr('Esa fila tiene posiciones 1 a') + ' ' + N); return; } if (f < 0 || f > 12) { toast(tr('Fondos entre 0 y 12')); return; }
+    parts.push([a, b, f]); }
+  bayDo(R => { for (const [a, b, f] of parts) for (let p = a; p <= b; p++) R.m[p - 1] = (1 << f) - 1; });
+  drawFull(false); toast(r + ' · ' + parts.map(([a, b, f]) => (a === b ? a : a + '–' + b) + ': ' + f).join(' · ')); };
 $('bNum').onclick = () => { const r = BAY.r; if (!r || !ROWS[r]) return; const N0 = nPos(r);
   const v = prompt(tr('¿Cuántas posiciones tiene') + ' ' + r + '?', String(N0)); if (v == null) return;
   const N = /^\d+$/.test(v.trim()) ? +v.trim() : 0; if (!N || N > 300) { toast(tr('Escribe solo el número, ej. 20')); return; }
