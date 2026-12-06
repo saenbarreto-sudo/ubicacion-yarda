@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '2.5.1';
+const VERSION = '2.6.0';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -102,9 +102,10 @@ let SR = new Set(LD.sr || []); // filas Over Flow que en la realidad son calle
 let HR = new Set(LD.hr || []); // filas que Sabik quitó del mapa
 let XS = LD.xs || {}; // tramos extra de una fila (ej. A04 sigue después de la bahía de carga)
 let FS = new Set(LD.fs || []); // filas donde el fondo 1 está del otro lado
+let PI = LD.pi || { A04: [{ k: 'dc', a: 7, b: 20 }], A17: [{ k: 'ac', a: 4, b: 13 }] }; // íconos dentro de la fila, por posiciones
 function applyRows(rm) { for (const k in ROWS) if (!ORIG[k]) { delete ROWS[k]; if (!rm || !rm[k]) delete G[k]; } for (const k in ORIG) ROWS[k] = JSON.parse(ORIG[k]); if (rm) for (const k in rm) ROWS[k] = JSON.parse(JSON.stringify(rm[k])); rebuildAll(); }
 const rowsSnap = () => { const o = {}; for (const k in ROWS) if (ORIG[k] !== JSON.stringify(ROWS[k])) o[k] = ROWS[k]; return o; };
-try { const e = JSON.parse(localStorage.getItem('ymapEd') || 'null'); if (e && e.geo && e.st) { for (const k in e.geo) if (G[k] || (e.rm && e.rm[k])) G[k] = e.geo[k]; applyRows(e.rm); FS = new Set(e.fs || []); LD.st = e.st; SR = new Set(e.sr || []); HR = new Set(e.hr || []); XS = e.xs || {}; if (e.bx) LD.bx = e.bx; } } catch (e) {}
+try { const e = JSON.parse(localStorage.getItem('ymapEd') || 'null'); if (e && e.geo && e.st) { for (const k in e.geo) if (G[k] || (e.rm && e.rm[k])) G[k] = e.geo[k]; applyRows(e.rm); FS = new Set(e.fs || []); LD.st = e.st; SR = new Set(e.sr || []); HR = new Set(e.hr || []); XS = e.xs || {}; if (e.pi) PI = e.pi; if (e.bx) LD.bx = e.bx; } } catch (e) {}
 (function () { // C03 es su propia fila (8 x 1). Si este celular tenía C02 estirada encima de C03, se recorta.
   HR.delete('C03'); const a = G.C02, b = G.C03; if (!a || !b) return;
   if (a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] && a[1] + a[3] > b[1] + 4) a[3] = Math.max(8, b[1] - a[1]); })();
@@ -212,6 +213,13 @@ function svgMap(o) {
         if (len < 14 || cross < 18) continue; const fu = Math.min(12, len * 0.55, cross * 0.32) / pu;
         const cx = vert ? q[0] + q[2] - fu * 0.85 : b0[0] + b0[2] / 2, cy = vert ? b0[1] + b0[3] / 2 : q[1] + q[3] - fu * 0.8;
         s += '<text x="' + cx + '" y="' + cy + '" font-size="' + fu + '" font-weight="800" fill="#fff" fill-opacity="' + (dim ? 0.4 : 0.9) + '" stroke="rgba(0,0,0,0.35)" stroke-width="' + fu * 0.12 + '" paint-order="stroke" text-anchor="middle" dominant-baseline="central" font-family="system-ui,sans-serif" pointer-events="none">' + p + '</text>'; } } }
+  for (const r in PI) { if (!G[r] || HR.has(r) || SR.has(r) || !ROWS[r]) continue; // íconos dentro de la fila (cargador, washing…)
+    const cs = CC[r] || (CC[r] = cellsOf(r)), vert = rowDir(r)[0] === 'y', dim = hl && !hlSet.has(r);
+    for (const z of PI[r]) { const ic = ICN[z.k]; if (!ic) continue;
+      for (let p = z.a; p <= z.b; p++) { const g = cs.filter(c => c.p === p); if (!g.length) continue;
+        const x0 = Math.min(...g.map(c => c.b[0])), y0 = Math.min(...g.map(c => c.b[1])), x1 = Math.max(...g.map(c => c.b[0] + c.b[2])), y1 = Math.max(...g.map(c => c.b[1] + c.b[3]));
+        const len = vert ? y1 - y0 : x1 - x0, cr = vert ? x1 - x0 : y1 - y0, R = Math.min(len * 0.42, cr * 0.24), cx = vert ? x0 + cr * 0.3 : (x0 + x1) / 2, cy = vert ? (y0 + y1) / 2 : y0 + cr * 0.3;
+        s += '<g' + (o.edit ? ' pointer-events="none"' : ' data-tip="' + esc(ic[0] + ' ' + tr(ic[1]) + ' · ' + r + ' ' + z.a + '–' + z.b) + '" style="cursor:pointer"') + (dim ? ' opacity="0.45"' : '') + '><circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="#fff" fill-opacity="0.93"/><text x="' + cx + '" y="' + (cy + R * 0.05) + '" font-size="' + R * 1.25 + '" text-anchor="middle" dominant-baseline="central">' + ic[0] + '</text></g>'; } } }
   LD.bx.forEach((x, i) => { if (x.s !== 'p') s += bxSvg(x, i, o.edit); });
   if (o.me) { const m = o.me;
     if (o.dot) s += '<line x1="' + m.x + '" y1="' + m.y + '" x2="' + o.dot[0] + '" y2="' + o.dot[1] + '" stroke="#1D6FE8" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round"/>';
@@ -269,8 +277,9 @@ function notes(r, p) {
   const out = [];
   if (r === 'G09') out.push(['red', tr('Parqueadero PRIVADO, afuera de la yarda.')]);
   if (ROWS[r].t === 'O') out.push(['', tr('Zona Over Flow.')]);
-  if (r === 'A17' && p >= 4 && p <= 13) out.push(['', tr('Puesto con cargador AC.')]);
-  if (r === 'A04' && p >= 7 && p <= 20) out.push(['', tr('Puesto con cargador DC (por confirmar).')]);
+  (PI[r] || []).forEach(z => { if (p >= z.a && p <= z.b && ICN[z.k]) out.push(['', ICN[z.k][0] + ' ' + tr(ICN[z.k][1]) + ' · ' + tr('posiciones') + ' ' + z.a + '–' + z.b]); });
+  if (r === 'A17' && !PI[r] && p >= 4 && p <= 13) out.push(['', tr('Puesto con cargador AC.')]);
+  if (r === 'A04' && !PI[r] && p >= 7 && p <= 20) out.push(['', tr('Puesto con cargador DC (por confirmar).')]);
   if (r === 'A04' && p >= 21) out.push(['', tr('Carros almacenados (sin cargador).')]);
   if (r === 'A03' && p >= 14) out.push(['', tr('Junto a la washing station.')]);
   if (r === 'A01') out.push(['', tr('Fila pegada a la Dispatch Office.')]);
@@ -548,8 +557,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { sto
 
 /* ---------- Editar mapa: tocar, arrastrar y estirar con los dedos ---------- */
 const ED = { on: false, sel: null, undo: [], drag: null, place: null, mag: true, fine: false, tapBlock: 0 };
-const edSnap = () => JSON.stringify({ geo: G, rm: rowsSnap(), fs: [...FS], st: LD.st, sr: [...SR], hr: [...HR], xs: XS, bx: LD.bx.map(x => { const o = { b: x.b, s: x.s, t: x.t }; if (x.f) o.f = x.f; if (x.k) o.k = x.k; return o; }) });
-function edLoad(t) { const e = JSON.parse(t); for (const k in G) if (!GEO0.has(k) && !(e.rm && e.rm[k])) delete G[k]; for (const k in e.geo) G[k] = e.geo[k]; applyRows(e.rm); FS = new Set(e.fs || []); LD.st = e.st; SR = new Set(e.sr); HR = new Set(e.hr || []); XS = e.xs || {}; if (e.bx) LD.bx = e.bx; }
+const edSnap = () => JSON.stringify({ pi: PI, geo: G, rm: rowsSnap(), fs: [...FS], st: LD.st, sr: [...SR], hr: [...HR], xs: XS, bx: LD.bx.map(x => { const o = { b: x.b, s: x.s, t: x.t }; if (x.f) o.f = x.f; if (x.k) o.k = x.k; return o; }) });
+function edLoad(t) { const e = JSON.parse(t); for (const k in G) if (!GEO0.has(k) && !(e.rm && e.rm[k])) delete G[k]; for (const k in e.geo) G[k] = e.geo[k]; applyRows(e.rm); FS = new Set(e.fs || []); LD.st = e.st; SR = new Set(e.sr); HR = new Set(e.hr || []); XS = e.xs || {}; if (e.pi) PI = e.pi; if (e.bx) LD.bx = e.bx; }
 function edSave() { try { localStorage.setItem('ymapEd', edSnap()); } catch (e) {} }
 function edBox() { const s = ED.sel; if (!s) return null; return s.k === 'r' ? G[s.id] : s.k === 'p' ? (XS[s.id] || [])[s.i] : s.k === 'b' ? (LD.bx[s.i] || {}).b : LD.st[s.i]; }
 function selEl() { const s = ED.sel; if (!s) return null; const f = $('full');
@@ -572,7 +581,7 @@ function edUI() {
   const bar = $('edBar'); bar.hidden = !(ED.on && s && !ED.drag);
   if (bar.hidden) return;
   const isR = s.k === 'r', isB = s.k === 'b', d = isR ? G[s.id][4] : '';
-  $('tSeg').hidden = !isR; $('tBay').hidden = !isR || SR.has(s.id) || !ROWS[s.id]; $('tDel').hidden = false; $('tName').hidden = !isB; $('tCol').hidden = !isB || ['i', 'z'].includes(LD.bx[s.i].s); $('tStart').hidden = s.k !== 'p';
+  $('tSeg').hidden = !isR; $('tIco').hidden = !(s && (s.k === 'r' || s.k === 'p') && ROWS[s.id] && !SR.has(s.id)); $('tBay').hidden = !isR || SR.has(s.id) || !ROWS[s.id]; $('tDel').hidden = false; $('tName').hidden = !isB; $('tCol').hidden = !isB || ['i', 'z'].includes(LD.bx[s.i].s); $('tStart').hidden = s.k !== 'p';
   $('tFlip').hidden = !isR || !DIRS[d]; $('tSR').hidden = !isR || !(ROWS[s.id] && ROWS[s.id].t === 'O');
   $('tSR').querySelector('b').textContent = isR && SR.has(s.id) ? tr('Fila') : tr('Calle');
   edBarPos();
@@ -685,9 +694,22 @@ $('icG').onclick = e => { const b = e.target.closest('[data-ic]'); if (!b) retur
 $('tStart').onclick = () => { const s = ED.sel; if (!s || s.k !== 'p') return; const q = XS[s.id][s.i], cur = (cellsOf(s.id).find(c => c.k === s.i + 1) || {}).p || '';
   const v = prompt(tr('¿En qué número empieza este tramo de') + ' ' + s.id + '? ' + tr('Déjalo vacío para repartir solo.'), q[4] || cur); if (v == null) return;
   const n = parseInt(v, 10); edDo(() => { if (n > 0) q[4] = n; else q.length = 4; }); };
+function icoDraw() { const s = ED.sel, r = s && s.id; if (!r) return; const L = PI[r] || [];
+  $('icoT').textContent = tr('Íconos en') + ' ' + r + ' · ' + nPos(r) + ' ' + tr('posiciones');
+  $('icoNow').innerHTML = L.length ? L.map((z, i) => '<button data-icx="' + i + '"><i>' + (ICN[z.k] || ['?'])[0] + '</i><span>' + esc(tr((ICN[z.k] || ['', ''])[1])) + ' · ' + z.a + '–' + z.b + '</span><b style="margin-left:auto;color:#C93B3B">✕</b></button>').join('') : '<p class="bayH">' + esc(tr('Esta fila no tiene íconos.')) + '</p>';
+  $('icoAdd').innerHTML = Object.keys(ICN).map(k => '<button data-ick="' + k + '"><i>' + ICN[k][0] + '</i><span>' + esc(tr(ICN[k][1])) + '</span></button>').join(''); }
+$('tIco').onclick = () => { icoDraw(); $('icoM').hidden = false; };
+$('icoM').addEventListener('click', e => { const s = ED.sel, r = s && s.id; if (!r) return;
+  const x = e.target.closest('[data-icx]'), k = e.target.closest('[data-ick]');
+  if (x) { edDo(() => { PI[r].splice(+x.dataset.icx, 1); if (!PI[r].length) delete PI[r]; }); icoDraw(); return; }
+  if (k) { const N = nPos(r), v = prompt(tr('¿En qué posiciones de') + ' ' + r + '? (' + tr('ej.') + ' 1-14)', '1-' + N); if (v == null) return;
+    const m = String(v).match(/(\d+)\s*(?:[-–a]|al|hasta)?\s*(\d+)?/i); if (!m) { toast(tr('Escribe las posiciones, ej. 1-14')); return; }
+    let a = +m[1], b = +(m[2] || m[1]); if (a > b) [a, b] = [b, a]; a = Math.max(1, a); b = Math.min(N, b);
+    edDo(() => { (PI[r] = PI[r] || []).push({ k: k.dataset.ick, a, b }); }); $('icoM').hidden = true; toast(ICN[k.dataset.ick][0] + ' ' + r + ' ' + a + '–' + b); } });
 $('zLeg').onclick = () => { const seen = new Set(), L = [];
   for (const x of LD.bx) { const key = x.s === 'i' ? 'i:' + x.k : x.s; if (seen.has(key)) continue; seen.add(key);
     if (x.s === 'i' && ICN[x.k]) L.push([ICN[x.k][0], tr(ICN[x.k][1])]); else if (x.s === 'z') L.push(['⚡', tr('Bloque de cargadores')]); else if (x.s === 'h') L.push(['🌳', tr('Arbusto')]); else if (x.s === 'x') L.push(['🚧', tr('Vía cerrada')]); }
+  for (const r in PI) for (const z of PI[r]) { const key = 'i:' + z.k; if (!seen.has(key) && ICN[z.k]) { seen.add(key); L.push([ICN[z.k][0], tr(ICN[z.k][1])]); } }
   L.push(['▬', tr('Calle (carros y personas)')]);
   $('legL').innerHTML = L.map(([a, b]) => '<p style="display:flex;gap:12px;align-items:center;font-size:19px;font-weight:700;margin:10px 4px"><span style="font-size:26px;width:34px;text-align:center">' + a + '</span>' + esc(b) + '</p>').join('');
   $('legM').hidden = false; };
@@ -766,7 +788,7 @@ $('eReset').onclick = () => { $('edMoreM').hidden = true; if (!confirm(tr('¿Vol
 $('edHint').onclick = () => { ED.place = null; edUI(); };
 function edEnter() { if (GPS.watch != null) stopTrack(); const box = $('full'), sc = ppu(), c = [(box.scrollLeft + box.clientWidth / 2) / sc, (box.scrollTop + box.clientHeight / 2) / sc];
   ED.on = true; ED.sel = null; ED.undo = []; ED.place = null; edUI(); zoom = Math.max(zoom, 2); drawFull(false); centerOn(c); edUI(); toast(tr('Los cambios se guardan solo en este celular.')); }
-function edExit() { ED.on = false; ED.sel = null; ED.place = null; ED.drag = null; ['edAddM', 'edMoreM'].forEach(i => $(i).hidden = true); edUI(); drawFull(false); }
+function edExit() { ED.on = false; ED.sel = null; ED.place = null; ED.drag = null; ['edAddM', 'edMoreM', 'icoM'].forEach(i => $(i).hidden = true); edUI(); drawFull(false); }
 $('eBtn').onclick = () => { if (ADM.on) edEnter(); };
 /* ---------- administrador: solo con el PIN se puede editar el mapa ---------- */
 const ADM = { on: false, h: '899b9a314067a23557b5db9b87d3e599e2f3200bd69b6cdc6dcf08f8b8e40e2e' };
