@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '2.9.3';
+const VERSION = '2.10.0';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -43,7 +43,7 @@ const EN = {
   "Hay un mapa nuevo guardado para todos. ¿Usarlo? Tus cambios sin guardar en este celular se reemplazan.": "There is a newer map saved for everyone. Use it? Your unsaved changes on this phone will be replaced.",
   "¿Guardar tu mapa para todos? Todos los celulares y computadores lo van a recibir.": "Save your map for everyone? Every phone and computer will get it.",
   "Tienes cambios sin guardar para todos.": "You have changes not saved for everyone.", "Tu mapa está igual al guardado para todos.": "Your map matches the one saved for everyone.", "Este mapa solo está en este equipo.": "This map is only on this device.",
-  "No se pudo abrir el archivo (¿es de este mapa?).": "Could not open the file (is it from this map?).", "Mapa importado.": "Map imported.", "Archivo listo.": "File ready.", "No hay conexión.": "No connection.", "Divisor": "Divider", "Usar aquí": "Use here", "Otra vez": "Try again", "Listo": "Done", "¿Es esta la esquina donde estás?": "Is this the corner where you are?", "Punto": "Point", "toca la esquina donde estás": "tap the corner where you are", "Párate en una esquina que reconozcas. Mueve el mapa con el dedo y acerca con dos dedos hasta esa misma esquina, tócala y luego toca Usar aquí. Repite en otra esquina lejos. Con 2 funciona; 3 es mejor.": "Stand at a corner you recognise. Move the map with your finger and zoom with two fingers to that same corner, tap it, then tap Use here. Repeat at another corner far away. 2 works; 3 is better.", "Fondos por posiciones": "Depth by positions", "Posiciones y fondos. Ej.: 1-10=4, 11-15=3, 16-20=2": "Positions and depth. E.g.: 1-10=4, 11-15=3, 16-20=2", "No entendí:": "I did not understand:", "Esa fila tiene posiciones 1 a": "That row has positions 1 to", "Fondos entre 0 y 12": "Depth between 0 and 12", "Espalda con espalda": "Back to back", "Pon el dedo donde empieza el divisor y arrástralo hasta donde termina.": "Put your finger where the divider starts and drag to where it ends.", "Salir de admin": "Exit admin", "Se guarda en este equipo. Para pasarlo a todos: ⚙️ → Guardar para todos.": "Saved on this device. To share it with everyone: ⚙️ → Save for everyone.", "Entra con la contraseña del mapa otra vez para poder guardar.": "Enter the map password again to be able to save.",
+  "No se pudo abrir el archivo (¿es de este mapa?).": "Could not open the file (is it from this map?).", "Mapa importado.": "Map imported.", "Archivo listo.": "File ready.", "No hay conexión.": "No connection.", "Divisor": "Divider", "Usar aquí": "Use here", "El PIN no es válido o cambió. Entra otra vez como admin.": "The PIN is not valid or has changed. Log in as admin again.", "Otra vez": "Try again", "Listo": "Done", "¿Es esta la esquina donde estás?": "Is this the corner where you are?", "Punto": "Point", "toca la esquina donde estás": "tap the corner where you are", "Párate en una esquina que reconozcas. Mueve el mapa con el dedo y acerca con dos dedos hasta esa misma esquina, tócala y luego toca Usar aquí. Repite en otra esquina lejos. Con 2 funciona; 3 es mejor.": "Stand at a corner you recognise. Move the map with your finger and zoom with two fingers to that same corner, tap it, then tap Use here. Repeat at another corner far away. 2 works; 3 is better.", "Fondos por posiciones": "Depth by positions", "Posiciones y fondos. Ej.: 1-10=4, 11-15=3, 16-20=2": "Positions and depth. E.g.: 1-10=4, 11-15=3, 16-20=2", "No entendí:": "I did not understand:", "Esa fila tiene posiciones 1 a": "That row has positions 1 to", "Fondos entre 0 y 12": "Depth between 0 and 12", "Espalda con espalda": "Back to back", "Pon el dedo donde empieza el divisor y arrástralo hasta donde termina.": "Put your finger where the divider starts and drag to where it ends.", "Salir de admin": "Exit admin", "Se guarda en este equipo. Para pasarlo a todos: ⚙️ → Guardar para todos.": "Saved on this device. To share it with everyone: ⚙️ → Save for everyone.", "Entra con la contraseña del mapa otra vez para poder guardar.": "Enter the map password again to be able to save.",
 };
 let lang = 'es';
 try { lang = localStorage.getItem('yl') || ((navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en'); } catch (e) {}
@@ -53,7 +53,7 @@ function applyLang() {
   document.querySelectorAll('[data-t]').forEach(n => { n.textContent = tr(n.dataset.t); });
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
   $('back').setAttribute('aria-label', tr('Volver'));
-  $('admBtn').textContent = localStorage.getItem('yAdm') ? tr('🔓 Salir de admin') : tr('🔒 Admin');
+  $('admBtn').textContent = localStorage.getItem('admin') === 'true' && localStorage.getItem('apin') ? tr('🔓 Salir de admin') : tr('🔒 Admin');
   route();
 }
 document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem('yl', lang); } catch (e) {} applyLang(); });
@@ -893,16 +893,21 @@ function edExit() { ED.on = false; ED.sel = null; ED.place = null; ED.drag = nul
 $('eBtn').onclick = () => { if (ADM.on) edEnter(); };
 /* ---------- administrador: solo con el PIN se puede editar el mapa ---------- */
 const ADM = { on: false, h: '899b9a314067a23557b5db9b87d3e599e2f3200bd69b6cdc6dcf08f8b8e40e2e' };
-const admNow = () => { try { return localStorage.getItem('yAdm') === ADM.h || localStorage.getItem('admin') === 'true'; } catch (e) { return false; } }; // un solo admin para Salida VIN y el mapa
+const admNow = () => { try { return localStorage.getItem('admin') === 'true' && !!JSON.parse(localStorage.getItem('apin') || '""'); } catch (e) { return false; } }; // un solo admin para Salida VIN y el mapa; el PIN lo revisa Supabase
+const admPin = () => { try { return String(JSON.parse(localStorage.getItem('apin') || '""') || ''); } catch (e) { return ''; } };
+function admOff() { ADM.on = false; try { localStorage.removeItem('yAdm'); localStorage.removeItem('apin'); localStorage.setItem('admin', 'false'); } catch (e) {} if (ED.on) edExit(); admUI(); }
 ADM.on = admNow();
-window.addEventListener('storage', e => { if (e.key === 'admin' || e.key === 'yAdm') { const on = admNow(); if (on !== ADM.on) { ADM.on = on; if (!on && ED.on) edExit(); admUI(); } } });
+window.addEventListener('storage', e => { if (e.key === 'admin' || e.key === 'apin') { const on = admNow(); if (on !== ADM.on) { ADM.on = on; if (!on && ED.on) edExit(); admUI(); } } });
 const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(x => x.toString(16).padStart(2, '0')).join('');
 function admUI() { $('gear').hidden = !ADM.on || ED.on; $('admBtn').textContent = ADM.on ? tr('🔓 Salir de admin') : tr('🔒 Admin'); edUI(); }
 $('admBtn').onclick = async () => {
-  if (ADM.on) { if (!confirm(tr('¿Salir de admin en este celular?'))) return; ADM.on = false; try { localStorage.removeItem('yAdm'); localStorage.setItem('admin', 'false'); } catch (e) {} if (ED.on) edExit(); admUI(); toast(tr('Saliste de admin.')); return; }
-  const p = prompt(tr('PIN de administrador'), ''); if (p == null) return;
-  if (await sha(p.trim()) !== ADM.h) { toast(tr('PIN incorrecto.')); return; }
-  ADM.on = true; try { localStorage.setItem('yAdm', ADM.h); localStorage.setItem('admin', 'true'); } catch (e) {} admUI(); toast(tr('Eres admin: ya puedes editar el mapa.')); };
+  if (ADM.on) { if (!confirm(tr('¿Salir de admin en este celular?'))) return; admOff(); toast(tr('Saliste de admin.')); return; }
+  const p0 = prompt(tr('PIN de administrador'), ''); if (p0 == null) return; const p = p0.trim(); if (!p) return;
+  let ok = false;
+  try { ok = (await cloudRpc('admin_ok', { p_pin: p })) === true; }
+  catch (e) { if (e.status === 404) ok = (await sha(p)) === ADM.h; /* hasta que el PIN esté en Supabase */ else { toast(tr('No hay conexión.')); return; } }
+  if (!ok) { toast(tr('PIN incorrecto.')); return; }
+  ADM.on = true; try { localStorage.setItem('apin', JSON.stringify(p)); localStorage.setItem('admin', 'true'); } catch (e) {} admUI(); toast(tr('Eres admin: ya puedes editar el mapa.')); };
 $('eDone').onclick = () => { edExit(); $('ver').textContent = 'v' + VERSION + ' · ' + ALL.length + ' ' + tr('lugares'); };
 $('eCopy').onclick = async () => { const t = edSnap();
   try { await navigator.clipboard.writeText(t); toast(tr('Mapa copiado. Pégamelo en el chat para dejarlo fijo para todos.')); } catch (e) { prompt(tr('Copiar mapa'), t); } };
@@ -919,6 +924,9 @@ async function openMap(o) { const k = await ykey(), pt = await crypto.subtle.dec
 async function cloudReq(method, body) { const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000);
   try { const r = await fetch(CLOUD.url + '/rest/v1/settings' + (method === 'GET' ? '?key=eq.yard_map&select=value' : '?on_conflict=key'), { method, signal: ctl.signal, cache: 'no-store', headers: Object.assign({ apikey: CLOUD.key, Authorization: 'Bearer ' + CLOUD.key, 'Content-Type': 'application/json' }, method === 'POST' ? { Prefer: 'resolution=merge-duplicates,return=minimal' } : {}), body: body ? JSON.stringify(body) : undefined });
     if (!r.ok) throw new Error('http ' + r.status); return method === 'GET' ? r.json() : null; } finally { clearTimeout(to); } }
+async function cloudRpc(fn, args) { const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000);
+  try { const r = await fetch(CLOUD.url + '/rest/v1/rpc/' + fn, { method: 'POST', signal: ctl.signal, cache: 'no-store', headers: { apikey: CLOUD.key, Authorization: 'Bearer ' + CLOUD.key, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}) });
+    if (!r.ok) { const e = new Error('http ' + r.status); e.status = r.status; throw e; } const t = await r.text(); return t ? JSON.parse(t) : null; } finally { clearTimeout(to); } }
 const isDirty = () => { try { const d = localStorage.getItem('ymapDirty'); return d === '1' || (d === null && !!localStorage.getItem('ymapEd') && !localStorage.getItem('ymapT')); } catch (e) { return false; } }; // cambios de antes de esta versión cuentan como sin guardar
 function useMap(text, t, dirty) { try { localStorage.setItem('ymapEd', text); localStorage.setItem('ymapT', String(t || 0)); localStorage.setItem('ymapDirty', dirty ? '1' : '0'); } catch (e) {} location.reload(); }
 async function pullMap(manual) {
@@ -933,7 +941,10 @@ async function pullMap(manual) {
 async function pushMap() {
   if (!confirm(tr('¿Guardar tu mapa para todos? Todos los celulares y computadores lo van a recibir.'))) return;
   toast(tr('Guardando…'));
-  try { const o = await sealMap(); await cloudReq('POST', [{ key: 'yard_map', value: o }]); localStorage.setItem('ymapT', String(o.t)); localStorage.setItem('ymapDirty', '0'); setInfo(); toast(tr('Mapa guardado para todos.')); }
+  try { const o = await sealMap(); let r;
+    try { r = await cloudRpc('admin_setting', { p_pin: admPin(), p_key: 'yard_map', p_value: o }); } catch (e) { if (e.status !== 404) throw e; await cloudReq('POST', [{ key: 'yard_map', value: o }]); r = 'ok'; }
+    if (r === 'pin') { admOff(); toast(tr('El PIN no es válido o cambió. Entra otra vez como admin.')); return; }
+    localStorage.setItem('ymapT', String(o.t)); localStorage.setItem('ymapDirty', '0'); setInfo(); toast(tr('Mapa guardado para todos.')); }
   catch (e) { toast(tr(e && e.message === 'nokey' ? 'Entra con la contraseña del mapa otra vez para poder guardar.' : 'No se pudo guardar. Revisa la conexión.')); }
 }
 function setInfo() { $('setI').textContent = isDirty() ? '⚠️ ' + tr('Tienes cambios sin guardar para todos.') : +(localStorage.getItem('ymapT') || 0) ? '✓ ' + tr('Tu mapa está igual al guardado para todos.') : tr('Este mapa solo está en este equipo.'); }
