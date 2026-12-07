@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '2.8.1';
+const VERSION = '2.9.1';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -251,7 +251,8 @@ function svgMap(o) {
         s += '<g' + (o.edit ? ' pointer-events="none"' : ' data-tip="' + esc(ic[0] + ' ' + tr(ic[1]) + ' · ' + r + ' ' + z.a + '–' + z.b) + '" style="cursor:pointer"') + (dim ? ' opacity="0.45"' : '') + '><circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="#fff" fill-opacity="0.93"/><text x="' + cx + '" y="' + (cy + R * 0.05) + '" font-size="' + R * 1.25 + '" text-anchor="middle" dominant-baseline="central">' + ic[0] + '</text></g>'; } } }
   LD.bx.forEach((x, i) => { if (x.s !== 'p') s += bxSvg(x, i, o.edit); });
   if (o.me) { const m = o.me;
-    if (o.dot) s += '<line x1="' + m.x + '" y1="' + m.y + '" x2="' + o.dot[0] + '" y2="' + o.dot[1] + '" stroke="#1D6FE8" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round"/>';
+    if (o.dot) { const P = streetPath([m.x, m.y], o.dot); // por las calles; si no hay camino, línea recta
+      s += routeSvg(P || [[m.x, m.y], o.dot]); }
     s += '<circle cx="' + m.x + '" cy="' + m.y + '" r="' + Math.max(14, m.r) + '" fill="#1D6FE8" fill-opacity="0.15" stroke="#1D6FE8" stroke-opacity="0.4"/>';
     s += '<circle cx="' + m.x + '" cy="' + m.y + '" r="10" fill="#1D6FE8" stroke="#fff" stroke-width="4"/>'; }
   if (o.cal) for (const c of o.cal) s += '<circle cx="' + c.x + '" cy="' + c.y + '" r="9" fill="#fff" stroke="#1D6FE8" stroke-width="4"/>';
@@ -484,7 +485,7 @@ function meInfo() {
   const el = $('mapHead'); if (!GPS.me) return;
   const m = GPS.me, acc = Math.round(m.acc);
   if (m.x < -300 || m.y < -300 || m.x > Y.W + 300 || m.y > Y.H + 300) { el.textContent = tr('Parece que no estás en la yarda.'); return; }
-  if (mapTarget && mapTarget.dot) { const d = Math.round(Math.hypot(m.x - mapTarget.pt[0], m.y - mapTarget.pt[1]) / GPS.fit.s);
+  if (mapTarget && mapTarget.dot) { const P = streetPath([m.x, m.y], mapTarget.pt), d = Math.round((P ? pathLen(P) : Math.hypot(m.x - mapTarget.pt[0], m.y - mapTarget.pt[1])) / GPS.fit.s);
     el.textContent = tr('Estás a') + ' ' + d + ' m ' + tr('del carro') + ' (±' + acc + ' m). ' + tr('Sigue la línea azul hasta el punto amarillo.'); }
   else el.textContent = tr('Tú (punto azul)') + ' · ' + tr('precisión') + ' ±' + acc + ' m' + (acc > 25 ? ' · ' + tr('GPS débil') : '');
 }
@@ -504,6 +505,66 @@ function startTrack(fitView) {
 }
 function stopTrack() { if (GPS.watch != null) navigator.geolocation.clearWatch(GPS.watch); GPS.watch = null; GPS.me = null; if (!$('s-map').hidden) { drawFull(false); } gpsUI(); }
 function centerOn(p) { const box = $('full'), sc = box.scrollWidth / Y.W; box.scrollLeft = p[0] * sc - box.clientWidth / 2; box.scrollTop = p[1] * sc - box.clientHeight / 2; }
+/* ---------- ruta por las calles (A* sobre una cuadrícula de las calles) ---------- */
+const RT = { C: 4, key: '', g: null, w: 0, h: 0, last: null };
+function walkGrid() { // se camina por todo lo que NO es fila, edificio, arbusto, vía cerrada o divisor; las calles cuestan menos
+  const key = JSON.stringify([G, XS, LD.st, LD.bx.map(x => [x.s, x.b]), [...SR], [...HR]]);
+  if (RT.key === key && RT.g) return RT;
+  const C = RT.C, w = Math.ceil(Y.W / C), h = Math.ceil(Y.H / C), g = new Uint8Array(w * h).fill(1), st = new Uint8Array(w * h);
+  const fill = (a, b, v, m) => { const x0 = Math.max(0, Math.floor(b[0] / C + m)), y0 = Math.max(0, Math.floor(b[1] / C + m)), x1 = Math.min(w - 1, Math.ceil((b[0] + b[2]) / C - 1 - m)), y1 = Math.min(h - 1, Math.ceil((b[1] + b[3]) / C - 1 - m)); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) a[y * w + x] = v; };
+  for (const r in G) { if (HR.has(r) || SR.has(r)) continue; fill(g, G[r], 0, 0); (XS[r] || []).forEach(q => fill(g, q, 0, 0)); }
+  LD.bx.forEach(x => { if ('wnybgohxvzc'.includes(x.s)) fill(g, x.b, 0, 0); });
+  LD.st.forEach(b => { fill(g, b, 1, 0); fill(st, b, 1, 0); });
+  SR.forEach(r => { const q = G[r]; if (!q || HR.has(r)) return; const [x, y, ww, hh] = q, hor = ww >= hh, b = hor ? [x, y + hh / 2 - SW / 2, ww, SW] : [x + ww / 2 - SW / 2, y, SW, hh]; fill(g, b, 1, 0); fill(st, b, 1, 0); });
+  LD.bx.forEach(x => { if (x.s === 'x' || x.s === 'v') fill(g, x.b, 0, 0); });
+  const near = new Uint8Array(w * h); // qué tan pegado está a una fila (para ir por el centro del pasillo)
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (!g[y * w + x]) continue; let d = 3;
+    for (let k = 1; k <= 2 && d === 3; k++) for (let yy = y - k; yy <= y + k && d === 3; yy++) for (let xx = x - k; xx <= x + k; xx++) { if (xx < 0 || yy < 0 || xx >= w || yy >= h || !g[yy * w + xx]) { d = k; break; } }
+    near[y * w + x] = d; }
+  const cost = new Float32Array(w * h); for (let i = 0; i < w * h; i++) cost[i] = (st[i] ? 0.75 : 1) + (near[i] === 1 ? 1.2 : near[i] === 2 ? 0.35 : 0);
+  Object.assign(RT, { key, g, cost, w, h, last: null }); return RT;
+}
+function nearWalk(R, p, maxR) { const cx = Math.floor(p[0] / R.C), cy = Math.floor(p[1] / R.C); let best = -1, bd = 1e9;
+  for (let r = 0; r <= maxR && best < 0; r++) for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) {
+    if (Math.max(Math.abs(x - cx), Math.abs(y - cy)) !== r || x < 0 || y < 0 || x >= R.w || y >= R.h || !R.g[y * R.w + x]) continue;
+    const dd = (x - cx) ** 2 + (y - cy) ** 2; if (dd < bd) { bd = dd; best = y * R.w + x; } }
+  return best; }
+const pathLen = P => P.reduce((t, q, i) => i ? t + Math.hypot(q[0] - P[i - 1][0], q[1] - P[i - 1][1]) : 0, 0);
+function streetPath(a, b) {
+  const R = walkGrid(), C = R.C, w = R.w, g = R.g, cost = R.cost;
+  const s = nearWalk(R, a, 60), t = nearWalk(R, b, 60); if (s < 0 || t < 0) return null;
+  const k = s + ':' + t; if (R.last && R.last.k === k) return [a].concat(R.last.p, [b]);
+  const N = w * R.h, gs = new Float32Array(N).fill(Infinity), from = new Int32Array(N).fill(-1), done = new Uint8Array(N);
+  const tx = t % w, ty = (t / w) | 0, hh = i => { const dx = Math.abs(i % w - tx), dy = Math.abs(((i / w) | 0) - ty); return 0.75 * (Math.max(dx, dy) + 0.4142 * Math.min(dx, dy)); };
+  const H = [], push = (i, f) => { H.push([f, i]); let c = H.length - 1; while (c) { const p = (c - 1) >> 1; if (H[p][0] <= H[c][0]) break; [H[p], H[c]] = [H[c], H[p]]; c = p; } };
+  const pop = () => { const top = H[0], last = H.pop(); if (H.length) { H[0] = last; let c = 0; for (;;) { const l = 2 * c + 1, r = l + 1; let m = c; if (l < H.length && H[l][0] < H[m][0]) m = l; if (r < H.length && H[r][0] < H[m][0]) m = r; if (m === c) break; [H[m], H[c]] = [H[c], H[m]]; c = m; } } return top; };
+  gs[s] = 0; push(s, hh(s)); let found = false, n = 0;
+  while (H.length && n++ < 400000) { const [, i] = pop(); if (done[i]) continue; done[i] = 1; if (i === t) { found = true; break; }
+    const x = i % w, y = (i / w) | 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= w || ny >= R.h) continue;
+      const j = ny * w + nx; if (!g[j] || done[j]) continue; if (dx && dy && (!g[y * w + nx] || !g[ny * w + x])) continue; // no cortar esquinas
+      const c = gs[i] + (dx && dy ? 1.4142 : 1) * cost[j]; if (c < gs[j]) { gs[j] = c; from[j] = i; push(j, c + hh(j)); } } }
+  if (!found) return null;
+  const cells = []; for (let i = t; i >= 0; i = from[i]) { cells.push(i); if (i === s) break; } cells.reverse();
+  const free = (i, j) => { let x0 = i % w, y0 = (i / w) | 0; const x1 = j % w, y1 = (j / w) | 0, dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy;
+    for (;;) { if (!g[y0 * w + x0]) return false; if (x0 === x1 && y0 === y1) return true; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } } };
+  const keep = [cells[0]]; let k0 = 0; // quita los quiebres que no hacen falta
+  while (k0 < cells.length - 1) { let j = k0 + 1; while (j + 1 < cells.length && free(cells[k0], cells[j + 1])) j++; keep.push(cells[j]); k0 = j; }
+  const p = keep.map(i => [(i % w + 0.5) * C, (((i / w) | 0) + 0.5) * C]);
+  R.last = { k, p }; return [a].concat(p, [b]);
+}
+function roundPath(P, rad) { // esquinas redondeadas, como en un mapa de celular
+  let d = 'M' + P[0][0].toFixed(1) + ' ' + P[0][1].toFixed(1);
+  for (let i = 1; i < P.length - 1; i++) { const a = P[i - 1], b = P[i], c = P[i + 1], l1 = Math.hypot(b[0] - a[0], b[1] - a[1]), l2 = Math.hypot(c[0] - b[0], c[1] - b[1]), r = Math.min(rad, l1 / 2, l2 / 2);
+    if (r < 1) { d += ' L' + b[0].toFixed(1) + ' ' + b[1].toFixed(1); continue; }
+    const p1 = [b[0] + (a[0] - b[0]) * r / l1, b[1] + (a[1] - b[1]) * r / l1], p2 = [b[0] + (c[0] - b[0]) * r / l2, b[1] + (c[1] - b[1]) * r / l2];
+    d += ' L' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) + ' Q' + b[0].toFixed(1) + ' ' + b[1].toFixed(1) + ' ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1); }
+  const z = P[P.length - 1]; return d + ' L' + z[0].toFixed(1) + ' ' + z[1].toFixed(1); }
+function routeSvg(P) { const d = roundPath(P, 16), att = ' d="' + d + '" fill="none" stroke-linejoin="round" stroke-linecap="round"';
+  return '<path' + att + ' stroke="#0B3D91" stroke-opacity="0.25" stroke-width="15"/>' // sombra suave
+    + '<path' + att + ' stroke="#fff" stroke-width="12"/>' // borde blanco
+    + '<path' + att + ' stroke="#1D6FE8" stroke-width="8"/>' // línea azul
+    + '<path' + att + ' stroke="#fff" stroke-width="3.5" stroke-dasharray="0.1 16"><animate attributeName="stroke-dashoffset" from="16" to="0" dur="0.8s" repeatCount="indefinite"/></path>'; } // puntitos que avanzan hacia el carro
 function fitBoth() {
   const a = GPS.me, b = mapTarget.pt, box = $('full');
   const dx = Math.abs(a.x - b[0]) + 120, dy = Math.abs(a.y - b[1]) + 120;
