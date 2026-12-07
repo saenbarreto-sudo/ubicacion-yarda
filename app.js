@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '2.10.0';
+const VERSION = '2.10.1';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -892,7 +892,7 @@ function edEnter() { if (GPS.watch != null) stopTrack(); const box = $('full'), 
 function edExit() { ED.on = false; ED.sel = null; ED.place = null; ED.drag = null; ['edAddM', 'edMoreM', 'icoM'].forEach(i => $(i).hidden = true); edUI(); drawFull(false); }
 $('eBtn').onclick = () => { if (ADM.on) edEnter(); };
 /* ---------- administrador: solo con el PIN se puede editar el mapa ---------- */
-const ADM = { on: false, h: '899b9a314067a23557b5db9b87d3e599e2f3200bd69b6cdc6dcf08f8b8e40e2e' };
+const ADM = { on: false };
 const admNow = () => { try { return localStorage.getItem('admin') === 'true' && !!JSON.parse(localStorage.getItem('apin') || '""'); } catch (e) { return false; } }; // un solo admin para Salida VIN y el mapa; el PIN lo revisa Supabase
 const admPin = () => { try { return String(JSON.parse(localStorage.getItem('apin') || '""') || ''); } catch (e) { return ''; } };
 function admOff() { ADM.on = false; try { localStorage.removeItem('yAdm'); localStorage.removeItem('apin'); localStorage.setItem('admin', 'false'); } catch (e) {} if (ED.on) edExit(); admUI(); }
@@ -905,7 +905,7 @@ $('admBtn').onclick = async () => {
   const p0 = prompt(tr('PIN de administrador'), ''); if (p0 == null) return; const p = p0.trim(); if (!p) return;
   let ok = false;
   try { ok = (await cloudRpc('admin_ok', { p_pin: p })) === true; }
-  catch (e) { if (e.status === 404) ok = (await sha(p)) === ADM.h; /* hasta que el PIN esté en Supabase */ else { toast(tr('No hay conexión.')); return; } }
+  catch (e) { toast(tr('No hay conexión.')); return; }
   if (!ok) { toast(tr('PIN incorrecto.')); return; }
   ADM.on = true; try { localStorage.setItem('apin', JSON.stringify(p)); localStorage.setItem('admin', 'true'); } catch (e) {} admUI(); toast(tr('Eres admin: ya puedes editar el mapa.')); };
 $('eDone').onclick = () => { edExit(); $('ver').textContent = 'v' + VERSION + ' · ' + ALL.length + ' ' + tr('lugares'); };
