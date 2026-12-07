@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '2.9.1';
+const VERSION = '2.9.2';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -43,7 +43,7 @@ const EN = {
   "Hay un mapa nuevo guardado para todos. ¿Usarlo? Tus cambios sin guardar en este celular se reemplazan.": "There is a newer map saved for everyone. Use it? Your unsaved changes on this phone will be replaced.",
   "¿Guardar tu mapa para todos? Todos los celulares y computadores lo van a recibir.": "Save your map for everyone? Every phone and computer will get it.",
   "Tienes cambios sin guardar para todos.": "You have changes not saved for everyone.", "Tu mapa está igual al guardado para todos.": "Your map matches the one saved for everyone.", "Este mapa solo está en este equipo.": "This map is only on this device.",
-  "No se pudo abrir el archivo (¿es de este mapa?).": "Could not open the file (is it from this map?).", "Mapa importado.": "Map imported.", "Archivo listo.": "File ready.", "No hay conexión.": "No connection.", "Divisor": "Divider", "Fondos por posiciones": "Depth by positions", "Posiciones y fondos. Ej.: 1-10=4, 11-15=3, 16-20=2": "Positions and depth. E.g.: 1-10=4, 11-15=3, 16-20=2", "No entendí:": "I did not understand:", "Esa fila tiene posiciones 1 a": "That row has positions 1 to", "Fondos entre 0 y 12": "Depth between 0 and 12", "Espalda con espalda": "Back to back", "Pon el dedo donde empieza el divisor y arrástralo hasta donde termina.": "Put your finger where the divider starts and drag to where it ends.", "Salir de admin": "Exit admin", "Se guarda en este equipo. Para pasarlo a todos: ⚙️ → Guardar para todos.": "Saved on this device. To share it with everyone: ⚙️ → Save for everyone.", "Entra con la contraseña del mapa otra vez para poder guardar.": "Enter the map password again to be able to save.",
+  "No se pudo abrir el archivo (¿es de este mapa?).": "Could not open the file (is it from this map?).", "Mapa importado.": "Map imported.", "Archivo listo.": "File ready.", "No hay conexión.": "No connection.", "Divisor": "Divider", "Usar aquí": "Use here", "Otra vez": "Try again", "Listo": "Done", "¿Es esta la esquina donde estás?": "Is this the corner where you are?", "Punto": "Point", "toca la esquina donde estás": "tap the corner where you are", "Párate en una esquina que reconozcas. Mueve el mapa con el dedo y acerca con dos dedos hasta esa misma esquina, tócala y luego toca Usar aquí. Repite en otra esquina lejos. Con 2 funciona; 3 es mejor.": "Stand at a corner you recognise. Move the map with your finger and zoom with two fingers to that same corner, tap it, then tap Use here. Repeat at another corner far away. 2 works; 3 is better.", "Fondos por posiciones": "Depth by positions", "Posiciones y fondos. Ej.: 1-10=4, 11-15=3, 16-20=2": "Positions and depth. E.g.: 1-10=4, 11-15=3, 16-20=2", "No entendí:": "I did not understand:", "Esa fila tiene posiciones 1 a": "That row has positions 1 to", "Fondos entre 0 y 12": "Depth between 0 and 12", "Espalda con espalda": "Back to back", "Pon el dedo donde empieza el divisor y arrástralo hasta donde termina.": "Put your finger where the divider starts and drag to where it ends.", "Salir de admin": "Exit admin", "Se guarda en este equipo. Para pasarlo a todos: ⚙️ → Guardar para todos.": "Saved on this device. To share it with everyone: ⚙️ → Save for everyone.", "Entra con la contraseña del mapa otra vez para poder guardar.": "Enter the map password again to be able to save.",
 };
 let lang = 'es';
 try { lang = localStorage.getItem('yl') || ((navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en'); } catch (e) {}
@@ -256,6 +256,7 @@ function svgMap(o) {
     s += '<circle cx="' + m.x + '" cy="' + m.y + '" r="' + Math.max(14, m.r) + '" fill="#1D6FE8" fill-opacity="0.15" stroke="#1D6FE8" stroke-opacity="0.4"/>';
     s += '<circle cx="' + m.x + '" cy="' + m.y + '" r="10" fill="#1D6FE8" stroke="#fff" stroke-width="4"/>'; }
   if (o.cal) for (const c of o.cal) s += '<circle cx="' + c.x + '" cy="' + c.y + '" r="9" fill="#fff" stroke="#1D6FE8" stroke-width="4"/>';
+  if (o.pend) { const [x, y] = o.pend; s += '<g pointer-events="none"><circle cx="' + x + '" cy="' + y + '" r="14" fill="#FFC727" fill-opacity="0.35" stroke="#0F2A44" stroke-width="2"/><line x1="' + (x - 22) + '" y1="' + y + '" x2="' + (x + 22) + '" y2="' + y + '" stroke="#0F2A44" stroke-width="2"/><line x1="' + x + '" y1="' + (y - 22) + '" x2="' + x + '" y2="' + (y + 22) + '" stroke="#0F2A44" stroke-width="2"/><circle cx="' + x + '" cy="' + y + '" r="2.5" fill="#C93B3B"/></g>'; } // esquina que tocaste, falta confirmar
   if (o.cell) { const [x, y, w, h] = o.cell.b; s += '<rect x="' + (x - 1.5) + '" y="' + (y - 1.5) + '" width="' + (w + 3) + '" height="' + (h + 3) + '" fill="' + YEL + '" fill-opacity="0.55" stroke="' + NAVY + '" stroke-width="2.5"/>'; }
   if (o.dot) { const [cx, cy] = o.dot, R = o.dotR || 12;
     s += '<circle class="pulse" cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="' + YEL + '" stroke-width="5"/>';
@@ -368,7 +369,7 @@ function drawFull(center) {
   if (ED.on) { const pu = w / Y.W; box.innerHTML = svgMap({ w, fs: 15, edit: true, sel: edBox(), hr: 13 / pu, ppu: pu, place: ED.place, nums: true });
     const el = selEl(); if (el) el.style.touchAction = 'none'; const hh = $('edH'); if (hh) hh.style.touchAction = 'none'; box.style.touchAction = ED.place ? 'none' : '';
     if (center) centerMap(); return; }
-  box.innerHTML = svgMap({ hl: mapTarget.r, dot: mapTarget.dot ? mapTarget.pt : null, cell: mapTarget.cell, w, fs: 15, dotR: 8, me: GPS.me, cal: GPS.calibrating ? GPS.cal : null, nums: true, ppu: w / Y.W });
+  box.innerHTML = svgMap({ hl: mapTarget.r, dot: mapTarget.dot ? mapTarget.pt : null, cell: mapTarget.cell, w, fs: 15, dotR: 8, me: GPS.me, cal: GPS.calibrating ? GPS.cal : null, pend: GPS.calibrating ? GPS.pend : null, nums: true, ppu: w / Y.W });
   if (center) centerMap();
 }
 function centerMap() {
@@ -478,7 +479,7 @@ function gpsUI() {
   $('gMe').innerHTML = '<span>' + esc(on ? tr('Dejar de seguir') : tr('Mi ubicación')) + '</span>';
   $('gMe').classList.toggle('on', on);
   $('gCal').hidden = true; // calibrar ahora está en ⚙️ (admin)
-  $('calP').hidden = !GPS.calibrating;
+  $('calP').hidden = !GPS.calibrating; document.body.classList.toggle('calmode', GPS.calibrating);
   $('gInfo').textContent = GPS.calibrating ? '' : (GPS.fit ? tr('GPS listo') + ' · ' + GPS.cal.length + ' ' + tr('puntos') : tr('GPS sin calibrar'));
 }
 function meInfo() {
@@ -572,9 +573,9 @@ function fitBoth() {
   drawFull(false); centerOn([(a.x + b[0]) / 2, (a.y + b[1]) / 2]);
 }
 $('gMe').onclick = () => { if (GPS.watch != null) stopTrack(); else startTrack(false); };
-$('gCal').onclick = () => { GPS.calibrating = true; $('calS').textContent = tr('Párate en una esquina que reconozcas y toca ese mismo lugar en el mapa.'); drawFull(false); gpsUI(); };
-$('calDone').onclick = () => { GPS.calibrating = false; drawFull(false); gpsUI(); };
-$('calClr').onclick = () => { if (!confirm(tr('¿Borrar la calibración de este celular?'))) return; GPS.cal = []; try { localStorage.removeItem('ycal'); } catch (e) {} fitCal(); stopTrack(); drawFull(false); gpsUI(); };
+$('gCal').onclick = () => { GPS.calibrating = true; GPS.pend = null; $('calMore').hidden = true; calMsg(); drawFull(false); gpsUI(); };
+$('calDone').onclick = () => { GPS.calibrating = false; GPS.pend = null; drawFull(false); gpsUI(); };
+$('calClr').onclick = () => { if (!confirm(tr('¿Borrar la calibración de este celular?'))) return; GPS.cal = []; try { localStorage.removeItem('ycal'); } catch (e) {} fitCal(); stopTrack(); drawFull(false); gpsUI(); calMsg(); };
 $('calCopy').onclick = async () => { const t = JSON.stringify(GPS.cal.map(c => ({ lat: +c.lat.toFixed(7), lon: +c.lon.toFixed(7), x: Math.round(c.x), y: Math.round(c.y) })));
   try { await navigator.clipboard.writeText(t); toast(tr('Calibración copiada. Mándamela para dejarla fija en la app.')); } catch (e) { prompt(tr('Copiar calibración'), t); } };
 function readGPS() {
@@ -588,18 +589,17 @@ function readGPS() {
     const t = setTimeout(end, 9000);
   });
 }
-async function calTap(e) {
-  const svg = $('full').querySelector('svg'); if (!svg || !navigator.geolocation) return;
+function calMsg() { const n = GPS.cal.length; $('calS').textContent = GPS.pend ? tr('¿Es esta la esquina donde estás?') : (n ? '✓ ' + n + ' ' + tr('puntos') + '. ' : '') + tr('Punto') + ' ' + (n + 1) + ': ' + tr('toca la esquina donde estás'); $('calOk').hidden = !GPS.pend; }
+function calTap(e) { // solo marca; se guarda al tocar "Usar aquí"
+  const svg = $('full').querySelector('svg'); if (!svg) return;
   const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const m = pt.matrixTransform(svg.getScreenCTM().inverse());
-  $('calS').textContent = tr('Leyendo el GPS… quédate quieto.');
-  try {
-    const g = await readGPS();
-    GPS.cal.push({ lat: g.lat, lon: g.lon, x: m.x, y: m.y, acc: Math.round(g.acc) });
-    try { localStorage.setItem('ycal', JSON.stringify(GPS.cal)); } catch (x) {}
-    fitCal(); drawFull(false);
-    $('calS').textContent = tr('Punto guardado') + ' (' + GPS.cal.length + ', ±' + Math.round(g.acc) + ' m). ' + tr('Ve a otra esquina lejos de aquí y repite. Con 2 ya funciona; 3 es mejor.');
-  } catch (x) { $('calS').textContent = tr('No se pudo leer el GPS. Sal a un lugar abierto e inténtalo otra vez.'); }
-}
+  const box = $('full'), sl = box.scrollLeft, st = box.scrollTop; GPS.pend = [m.x, m.y]; drawFull(false); box.scrollLeft = sl; box.scrollTop = st; calMsg(); }
+$('calUse').onclick = async () => { if (!GPS.pend || !navigator.geolocation) return; const [x, y] = GPS.pend; $('calOk').hidden = true; $('calS').textContent = tr('Leyendo el GPS… quédate quieto.');
+  try { const g = await readGPS(); GPS.cal.push({ lat: g.lat, lon: g.lon, x, y, acc: Math.round(g.acc) }); try { localStorage.setItem('ycal', JSON.stringify(GPS.cal)); } catch (z) {}
+    GPS.pend = null; fitCal(); const box = $('full'), sl = box.scrollLeft, st = box.scrollTop; drawFull(false); box.scrollLeft = sl; box.scrollTop = st; calMsg(); toast(tr('Punto guardado') + ' (±' + Math.round(g.acc) + ' m)'); }
+  catch (z) { $('calOk').hidden = false; $('calS').textContent = tr('No se pudo leer el GPS. Sal a un lugar abierto e inténtalo otra vez.'); } };
+$('calNo').onclick = () => { GPS.pend = null; const box = $('full'), sl = box.scrollLeft, st = box.scrollTop; drawFull(false); box.scrollLeft = sl; box.scrollTop = st; calMsg(); };
+$('calHelp').onclick = () => { $('calMore').hidden = !$('calMore').hidden; };
 $('goCar').onclick = () => { try { sessionStorage.setItem('yGo', '1'); } catch (e) {} $('bigMap').click(); };
 window.addEventListener('hashchange', () => { if ($('s-map').hidden && GPS.watch != null) stopTrack(); });
 
