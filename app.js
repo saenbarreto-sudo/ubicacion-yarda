@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '2.11.0';
+const VERSION = '2.11.1';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -530,6 +530,14 @@ function walkGrid() { // se camina por todo lo que NO es fila, edificio, arbusto
   LD.st.forEach(b => { fill(g, b, 1, 0); fill(st, b, 1, 0); });
   SR.forEach(r => { const q = G[r]; if (!q || HR.has(r)) return; const [x, y, ww, hh] = q, hor = ww >= hh, b = hor ? [x, y + hh / 2 - SW / 2, ww, SW] : [x + ww / 2 - SW / 2, y, SW, hh]; fill(g, b, 1, 0); fill(st, b, 1, 0); });
   LD.bx.forEach(x => { if (x.s === 'x' || x.s === 'v') fill(g, x.b, 0, 0); });
+  { // la yarda es cerrada: solo se camina por dentro (cerca de filas, calles, edificios o zonas), nunca por el borde de afuera
+    const inn = new Uint8Array(w * h), M = 7, all = [];
+    for (const r in G) { if (HR.has(r)) continue; all.push(G[r]); (XS[r] || []).forEach(q => all.push(q)); }
+    LD.st.forEach(b => all.push(b)); LD.bx.forEach(x => { if (x.s !== 'i') all.push(x.b); });
+    let X0 = 1e9, Y0 = 1e9, X1 = -1e9, Y1 = -1e9; all.forEach(b => { X0 = Math.min(X0, b[0]); Y0 = Math.min(Y0, b[1]); X1 = Math.max(X1, b[0] + b[2]); Y1 = Math.max(Y1, b[1] + b[3]); });
+    all.forEach(b => fill(inn, [b[0] - M * C, b[1] - M * C, b[2] + 2 * M * C, b[3] + 2 * M * C], 1, 0));
+    const bx0 = Math.floor(X0 / C), by0 = Math.floor(Y0 / C), bx1 = Math.ceil(X1 / C), by1 = Math.ceil(Y1 / C);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!inn[y * w + x] || x < bx0 || y < by0 || x > bx1 || y > by1) g[y * w + x] = 0; }
   const near = new Uint8Array(w * h); // qué tan pegado está a una fila (para ir por el centro del pasillo)
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (!g[y * w + x]) continue; let d = 3;
     for (let k = 1; k <= 2 && d === 3; k++) for (let yy = y - k; yy <= y + k && d === 3; yy++) for (let xx = x - k; xx <= x + k; xx++) { if (xx < 0 || yy < 0 || xx >= w || yy >= h || !g[yy * w + xx]) { d = k; break; } }
