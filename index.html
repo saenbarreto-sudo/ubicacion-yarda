@@ -62,6 +62,9 @@ h2{font-size:30px;line-height:1.1;margin:6px 0 14px;font-weight:800}
 .tile .v{font-size:48px;font-weight:900;line-height:1.05}
 .tile .s{font-size:16px;color:var(--mut);font-weight:600}
 .tile.area{color:#fff;border-color:transparent}.tile.area .k,.tile.area .s{color:inherit;opacity:.92}
+.calbar{position:fixed;z-index:8;top:calc(var(--hh,64px) + 6px);left:8px;right:76px;background:rgba(255,255,255,.96);border:2px solid var(--y);border-radius:12px;padding:6px 8px;box-shadow:0 2px 10px rgba(0,0,0,.25);font-size:15px;font-weight:700;display:grid;gap:6px}.calbar[hidden]{display:none!important}.cbr{display:flex;align-items:center;gap:6px}.cbr>span{flex:1;line-height:1.2}.cbr[hidden]{display:none}
+.cbs{min-height:40px;padding:0 12px;border:2px solid var(--navy);border-radius:10px;background:#fff;color:var(--navy);font-weight:800;font-size:15px;flex:none}.cbs.y{background:var(--y)}.cbs.g{background:#1F8A4C;border-color:#1F8A4C;color:#fff;flex:1}.cbs.r{border-color:#C93B3B;color:#C93B3B}#calOk .cbs:not(.g){flex:1}.cbh{margin:0;font-size:14px;font-weight:600;color:var(--mut)}
+body.calmode #s-map>.gps,body.calmode #mapHead,body.calmode #s-map>.cap,body.calmode #s-map>.legend{display:none!important}
 .warn{display:flex;gap:10px;align-items:flex-start;background:#FFF4D1;border:3px solid var(--y);border-radius:14px;padding:12px;margin:12px 0 0;font-size:18px;font-weight:600}
 .warn.red{background:#FDE7E7;border-color:#C93B3B}
 .warn svg{flex:none;margin-top:2px}
@@ -172,9 +175,12 @@ h2{font-size:30px;line-height:1.1;margin:6px 0 14px;font-weight:800}
   <div class="zoom"><button id="zOut" aria-label="Alejar">−</button><button id="zC" class="c"><span data-t="Centrar">Centrar</span></button><button id="zIn" aria-label="Acercar">+</button><button id="zLeg" aria-label="Leyenda">ℹ️</button></div>
   <div class="gps"><button id="gMe" class="big n"><span>Mi ubicación</span></button><button id="gCal" class="big w"><span data-t="Calibrar GPS">Calibrar GPS</span></button></div>
   <p class="cap" id="gInfo"></p>
-  <div id="calP" class="warn" hidden><div style="flex:1"><b data-t="CALIBRAR">CALIBRAR</b><p id="calS" style="margin:6px 0 10px"></p>
-    <div class="gps"><button id="calDone" class="big y"><span data-t="Terminar">Terminar</span></button><button id="calCopy" class="big w"><span data-t="Copiar calibración">Copiar calibración</span></button></div>
-    <button id="calClr" class="big w" style="border-color:#C93B3B;color:#C93B3B"><span data-t="Borrar calibración">Borrar calibración</span></button></div></div>
+  <div id="calP" class="calbar" hidden>
+    <div class="cbr"><span id="calS"></span><button id="calHelp" class="cbs" aria-label="Ayuda">?</button><button id="calDone" class="cbs y"><span data-t="Listo">Listo</span></button></div>
+    <div id="calOk" class="cbr" hidden><button id="calUse" class="cbs g">✓ <span data-t="Usar aquí">Usar aquí</span></button><button id="calNo" class="cbs">✕ <span data-t="Otra vez">Otra vez</span></button></div>
+    <div id="calMore" hidden><p class="cbh" data-t="Párate en una esquina que reconozcas. Mueve el mapa con el dedo y acerca con dos dedos hasta esa misma esquina, tócala y luego toca Usar aquí. Repite en otra esquina lejos. Con 2 funciona; 3 es mejor.">Párate en una esquina que reconozcas. Mueve el mapa con el dedo y acerca con dos dedos hasta esa misma esquina, tócala y luego toca Usar aquí. Repite en otra esquina lejos. Con 2 funciona; 3 es mejor.</p>
+      <div class="cbr"><button id="calCopy" class="cbs"><span data-t="Copiar calibración">Copiar calibración</span></button><button id="calClr" class="cbs r"><span data-t="Borrar calibración">Borrar calibración</span></button></div></div>
+  </div>
   <button id="eBtn" class="big w"><span data-t="Editar mapa">Editar mapa</span></button>
   <p class="cap" data-t="Abre o cierra dos dedos para acercar o alejar.">Abre o cierra dos dedos para acercar o alejar.</p>
   <div class="legend" id="legend"></div>
