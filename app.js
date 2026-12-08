@@ -1,7 +1,7 @@
 /* Ubicación en la Yarda */
 (function () {
 'use strict';
-const VERSION = '2.11.1';
+const VERSION = '2.12.0';
 const Y = window.YARD, $ = id => document.getElementById(id);
 const AC = { A: '#C93B3B', B: '#23804A', C: '#2F6FD6', D: '#F0B323', E: '#8E44C0', F: '#0F7A7A', G: '#B8561A', Privado: '#5C6B7A' };
 const ink = a => a === 'D' ? '#0F2A44' : '#FFFFFF';
@@ -43,7 +43,7 @@ const EN = {
   "Hay un mapa nuevo guardado para todos. ¿Usarlo? Tus cambios sin guardar en este celular se reemplazan.": "There is a newer map saved for everyone. Use it? Your unsaved changes on this phone will be replaced.",
   "¿Guardar tu mapa para todos? Todos los celulares y computadores lo van a recibir.": "Save your map for everyone? Every phone and computer will get it.",
   "Tienes cambios sin guardar para todos.": "You have changes not saved for everyone.", "Tu mapa está igual al guardado para todos.": "Your map matches the one saved for everyone.", "Este mapa solo está en este equipo.": "This map is only on this device.",
-  "No se pudo abrir el archivo (¿es de este mapa?).": "Could not open the file (is it from this map?).", "Mapa importado.": "Map imported.", "Archivo listo.": "File ready.", "No hay conexión.": "No connection.", "Divisor": "Divider", "Usar aquí": "Use here", "El PIN no es válido o cambió. Entra otra vez como admin.": "The PIN is not valid or has changed. Log in as admin again.", "Otra vez": "Try again", "Listo": "Done", "¿Es esta la esquina donde estás?": "Is this the corner where you are?", "Punto": "Point", "toca la esquina donde estás": "tap the corner where you are", "Párate en una esquina que reconozcas. Mueve el mapa con el dedo y acerca con dos dedos hasta esa misma esquina, tócala y luego toca Usar aquí. Repite en otra esquina lejos. Con 2 funciona; 3 es mejor.": "Stand at a corner you recognise. Move the map with your finger and zoom with two fingers to that same corner, tap it, then tap Use here. Repeat at another corner far away. 2 works; 3 is better.", "Fondos por posiciones": "Depth by positions", "Posiciones y fondos. Ej.: 1-10=4, 11-15=3, 16-20=2": "Positions and depth. E.g.: 1-10=4, 11-15=3, 16-20=2", "No entendí:": "I did not understand:", "Esa fila tiene posiciones 1 a": "That row has positions 1 to", "Fondos entre 0 y 12": "Depth between 0 and 12", "Espalda con espalda": "Back to back", "Pon el dedo donde empieza el divisor y arrástralo hasta donde termina.": "Put your finger where the divider starts and drag to where it ends.", "Salir de admin": "Exit admin", "Se guarda en este equipo. Para pasarlo a todos: ⚙️ → Guardar para todos.": "Saved on this device. To share it with everyone: ⚙️ → Save for everyone.", "Entra con la contraseña del mapa otra vez para poder guardar.": "Enter the map password again to be able to save.",
+  "No se pudo abrir el archivo (¿es de este mapa?).": "Could not open the file (is it from this map?).", "Mapa importado.": "Map imported.", "Archivo listo.": "File ready.", "No hay conexión.": "No connection.", "Divisor": "Divider", "Usar aquí": "Use here", "Hay una versión nueva · Toca para actualizar": "There is a new version · Tap to update", "El PIN no es válido o cambió. Entra otra vez como admin.": "The PIN is not valid or has changed. Log in as admin again.", "Otra vez": "Try again", "Listo": "Done", "¿Es esta la esquina donde estás?": "Is this the corner where you are?", "Punto": "Point", "toca la esquina donde estás": "tap the corner where you are", "Párate en una esquina que reconozcas. Mueve el mapa con el dedo y acerca con dos dedos hasta esa misma esquina, tócala y luego toca Usar aquí. Repite en otra esquina lejos. Con 2 funciona; 3 es mejor.": "Stand at a corner you recognise. Move the map with your finger and zoom with two fingers to that same corner, tap it, then tap Use here. Repeat at another corner far away. 2 works; 3 is better.", "Fondos por posiciones": "Depth by positions", "Posiciones y fondos. Ej.: 1-10=4, 11-15=3, 16-20=2": "Positions and depth. E.g.: 1-10=4, 11-15=3, 16-20=2", "No entendí:": "I did not understand:", "Esa fila tiene posiciones 1 a": "That row has positions 1 to", "Fondos entre 0 y 12": "Depth between 0 and 12", "Espalda con espalda": "Back to back", "Pon el dedo donde empieza el divisor y arrástralo hasta donde termina.": "Put your finger where the divider starts and drag to where it ends.", "Salir de admin": "Exit admin", "Se guarda en este equipo. Para pasarlo a todos: ⚙️ → Guardar para todos.": "Saved on this device. To share it with everyone: ⚙️ → Save for everyone.", "Entra con la contraseña del mapa otra vez para poder guardar.": "Enter the map password again to be able to save.",
 };
 let lang = 'es';
 try { lang = localStorage.getItem('yl') || ((navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en'); } catch (e) {}
@@ -992,6 +992,13 @@ admUI();
 /* ---------- arranque ---------- */
 $('ver').textContent = 'v' + VERSION + ' · ' + ALL.length + ' ' + tr('lugares');
 applyLang();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+function updBar(txt) { // botón para cargar la versión nueva cuando la publico
+  if (document.getElementById('updBar')) return; const b = document.createElement('button'); b.id = 'updBar'; b.type = 'button'; b.textContent = '🔄 ' + txt;
+  b.style.cssText = 'position:fixed;z-index:9999;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));min-height:54px;padding:0 24px;border:0;border-radius:27px;background:#1F8A4C;color:#fff;font:800 16px system-ui,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.35);max-width:92vw;cursor:pointer';
+  b.onclick = () => { b.textContent = '⏳ …'; location.reload(); }; document.body.appendChild(b); }
+function swWatch(reg, had) { const show = () => updBar(tr('Hay una versión nueva · Toca para actualizar'));
+  reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if ((w.state === 'installed' || w.state === 'activated') && had) show(); }); });
+  const chk = () => reg.update().catch(() => {}); setInterval(chk, 5 * 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) chk(); }); }
+if ('serviceWorker' in navigator) { const had = !!navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js').then(reg => swWatch(reg, had)).catch(() => {}); }
 })();
 
